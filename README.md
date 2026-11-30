@@ -68,7 +68,7 @@ book-store/
 ### 1. Clone dự án
 
 ```bash
-git clone <url-repo-cua-ban>
+git clone https://github.com/NgocHieu1511/BookStore
 cd book-store
 ```
 
