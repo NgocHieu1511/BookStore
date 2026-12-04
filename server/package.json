@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "nodemon src/server.js",
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js",
     "sync:search": "node src/scripts/syncMeili.js"
   },
   "keywords": [],
@@ -29,6 +30,7 @@
     "meilisearch": "^0.62.0",
     "mongoose": "^9.7.1",
     "multer": "^2.2.0",
+    "node-cron": "^4.6.0",
     "nodemailer": "^9.0.3",
     "otp-generator": "^4.0.1",
     "slugify": "^1.6.9",

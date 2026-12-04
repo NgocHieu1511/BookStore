@@ -48,6 +48,25 @@ async function updateCountBuy(products, multiplier = 1) {
     await productModel.bulkWrite(operations);
   }
 }
+// Hoàn lại tồn kho khi đơn bị hủy (tồn kho đã bị trừ lúc thêm vào giỏ hàng)
+async function restoreStock(products) {
+  if (!Array.isArray(products) || products.length === 0) {
+    return;
+  }
+
+  const operations = products
+    .filter((item) => item.productId && Number(item.quantity) > 0)
+    .map((item) => ({
+      updateOne: {
+        filter: { _id: item.productId },
+        update: { $inc: { stockProduct: Number(item.quantity) } },
+      },
+    }));
+
+  if (operations.length > 0) {
+    await productModel.bulkWrite(operations);
+  }
+}
 class PaymentController {
   async createPayment(req, res) {
     //lấy ra trạng thái thanh toán từ body
@@ -372,6 +391,12 @@ async updatePayment(req, res) {
       await updateCountBuy(findPayment.products, -1);
     }
 
+    // Chuyển sang "đã hủy": hoàn lại tồn kho
+    // (đơn đã hủy bị chặn đổi trạng thái ở trên nên không thể hoàn kho 2 lần)
+    if (status === "cancelled") {
+      await restoreStock(findPayment.products);
+    }
+
     findPayment.status = status;
     findPayment.statusHistory.push({
       status,
@@ -577,13 +602,29 @@ async cancelMyPayment(req, res) {
     throw new BadRequestError("Đơn hàng đang giao hoặc đã xử lý, không thể hủy");
   }
 
-  findPayment.status = "cancelled";
-  findPayment.statusHistory.push({
-    status: "cancelled",
-    changedAt: new Date(),
-    note: note || "Khách hàng hủy đơn",
-  });
-  await findPayment.save();
+  // Cập nhật nguyên tử: chỉ hủy được nếu đơn vẫn đang pending/confirmed,
+  // tránh 2 request hủy cùng lúc làm hoàn kho hai lần
+  const cancelled = await paymentModel.findOneAndUpdate(
+    { _id: orderId, userId, status: { $in: ["pending", "confirmed"] } },
+    {
+      $set: { status: "cancelled" },
+      $push: {
+        statusHistory: {
+          status: "cancelled",
+          changedAt: new Date(),
+          note: note || "Khách hàng hủy đơn",
+        },
+      },
+    },
+    { new: true }
+  );
+
+  if (!cancelled) {
+    throw new BadRequestError("Đơn hàng đang giao hoặc đã xử lý, không thể hủy");
+  }
+
+  // Hoàn lại tồn kho
+  await restoreStock(cancelled.products);
 
   // Hoàn lại lượt dùng coupon (nếu có)
   if (findPayment.couponId) {
@@ -594,7 +635,7 @@ async cancelMyPayment(req, res) {
 
   return new OK({
     message: "Hủy đơn hàng thành công",
-    metadata: findPayment,
+    metadata: cancelled,
   }).send(res);
 }
 }

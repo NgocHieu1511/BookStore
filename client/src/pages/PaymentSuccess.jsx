@@ -736,7 +736,7 @@ useEffect(() => {
                 </Link>
 
                 <Link
-                  to="/orders"
+                  to="/order"
                   className="block w-full"
                 >
                   <button

@@ -12,8 +12,12 @@ app.use(cors({ origin: CLIENT_ORIGINS, credentials: true })); // dùng lại bi�
 const routes = require("./routes/index.routes");
 
 const { setupMeili } = require("./config/meiliSearch");
+const { startCartCron } = require("./services/cronJobsCart.service");
 connectDB()
-  .then(setupMeili)
+  .then(() => {
+    startCartCron();      // <-- thêm dòng này
+    return setupMeili();
+  })
   .catch((e) => console.error("[Meili] setup lỗi:", e.message));
 app.get("/", (req, res) => {
   return res.json({
