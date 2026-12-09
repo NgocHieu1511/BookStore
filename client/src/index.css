@@ -1,3 +1,90 @@
 @import "slick-carousel/slick/slick.css";
 @import "slick-carousel/slick/slick-theme.css";
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bk-primary:#a02918; --bk-on-primary:#fff;
+  --bk-primary-container:#c2412d; --bk-on-primary-container:#ffedea;
+  --bk-secondary:#904d00; --bk-on-secondary:#fff;
+  --bk-secondary-container:#fe932c; --bk-on-secondary-container:#663500;
+  --bk-tertiary:#005d76; --bk-on-tertiary:#fff;
+  --bk-tertiary-container:#007796; --bk-on-tertiary-container:#dff4ff;
+  --bk-surface:#fff8f6; --bk-surface-container-lowest:#fff;
+  --bk-surface-container-low:#fff0ee; --bk-surface-container:#ffe9e5;
+  --bk-surface-container-high:#fce3de; --bk-surface-container-highest:#f6ddd9;
+  --bk-on-surface:#251816; --bk-on-surface-variant:#59413d;
+  --bk-outline:#8c716c; --bk-outline-variant:#e0bfb9;
+  --bk-inverse-surface:#3c2d2a; --bk-inverse-on-surface:#ffedea;
+}
+.dark {
+  color-scheme: dark;
+  --bk-primary:#ffb4a6; --bk-on-primary:#670600;
+  --bk-primary-container:#c2412d; --bk-on-primary-container:#ffedea;
+  --bk-secondary:#ffb77d; --bk-on-secondary:#4d2600;
+  --bk-secondary-container:#d97707; --bk-on-secondary-container:#3c1c00;
+  --bk-tertiary:#7cd1f4; --bk-on-tertiary:#003545;
+  --bk-tertiary-container:#007796; --bk-on-tertiary-container:#dff4ff;
+  --bk-surface:#1c100e; --bk-surface-container-lowest:#170b09;
+  --bk-surface-container-low:#251816; --bk-surface-container:#2a1c1a;
+  --bk-surface-container-high:#352724; --bk-surface-container-highest:#40312e;
+  --bk-on-surface:#f6ddd9; --bk-on-surface-variant:#e0bfb9;
+  --bk-outline:#a88a85; --bk-outline-variant:#59413d;
+  --bk-inverse-surface:#f6ddd9; --bk-inverse-on-surface:#3c2d2a;
+}
+
+@theme inline {
+  --color-primary:var(--bk-primary); --color-on-primary:var(--bk-on-primary);
+  --color-primary-container:var(--bk-primary-container); --color-on-primary-container:var(--bk-on-primary-container);
+  --color-secondary:var(--bk-secondary); --color-on-secondary:var(--bk-on-secondary);
+  --color-secondary-container:var(--bk-secondary-container); --color-on-secondary-container:var(--bk-on-secondary-container);
+  --color-tertiary:var(--bk-tertiary); --color-on-tertiary:var(--bk-on-tertiary);
+  --color-tertiary-container:var(--bk-tertiary-container); --color-on-tertiary-container:var(--bk-on-tertiary-container);
+  --color-surface:var(--bk-surface);
+  --color-surface-container-lowest:var(--bk-surface-container-lowest);
+  --color-surface-container-low:var(--bk-surface-container-low);
+  --color-surface-container:var(--bk-surface-container);
+  --color-surface-container-high:var(--bk-surface-container-high);
+  --color-surface-container-highest:var(--bk-surface-container-highest);
+  --color-on-surface:var(--bk-on-surface); --color-on-surface-variant:var(--bk-on-surface-variant);
+  --color-outline:var(--bk-outline); --color-outline-variant:var(--bk-outline-variant);
+  --color-inverse-surface:var(--bk-inverse-surface); --color-inverse-on-surface:var(--bk-inverse-on-surface);
+}
+
+@theme {
+  --font-display:"Alegreya",Georgia,serif;
+  --font-headline:"Alegreya",Georgia,serif;
+  --font-title:"Alegreya Sans",system-ui,sans-serif;
+  --font-body:"Alegreya Sans",system-ui,sans-serif;
+  --font-label:"Alegreya Sans",system-ui,sans-serif;
+  --font-num:"Spline Sans Mono",ui-monospace,monospace;
+
+  --text-display-lg:44px; --text-display-lg--line-height:50px; --text-display-lg--letter-spacing:-0.5px; --text-display-lg--font-weight:700;
+  --text-display-lg-mobile:30px; --text-display-lg-mobile--line-height:36px; --text-display-lg-mobile--font-weight:700;
+  --text-headline-lg:32px; --text-headline-lg--line-height:38px; --text-headline-lg--font-weight:700;
+  --text-headline-lg-mobile:24px; --text-headline-lg-mobile--line-height:30px; --text-headline-lg-mobile--font-weight:700;
+  --text-headline-md:24px; --text-headline-md--line-height:30px; --text-headline-md--font-weight:700;
+  --text-title-lg:18px; --text-title-lg--line-height:24px; --text-title-lg--font-weight:700;
+  --text-title-md:16px; --text-title-md--line-height:22px; --text-title-md--font-weight:600;
+  --text-title-sm:14px; --text-title-sm--line-height:20px; --text-title-sm--font-weight:600;
+  --text-body-lg:16px; --text-body-lg--line-height:24px;
+  --text-body-md:14px; --text-body-md--line-height:20px;
+  --text-body-sm:12px; --text-body-sm--line-height:18px;
+  --text-label-lg:14px; --text-label-lg--line-height:20px; --text-label-lg--font-weight:600;
+  --text-label-md:12px; --text-label-md--line-height:16px; --text-label-md--letter-spacing:0.2px; --text-label-md--font-weight:600;
+  --text-mono-md:14px; --text-mono-md--line-height:20px; --text-mono-md--font-weight:600;
+
+  --spacing-gutter-xs:4px; --spacing-gutter-sm:8px; --spacing-gutter-md:12px;
+  --spacing-gutter-lg:16px; --spacing-gutter-xl:24px; --spacing-gutter-2xl:32px;
+  --spacing-section:48px; --spacing-page-margin:24px;
+
+  --radius-chip:6px; --radius-ctl:8px; --radius-card:12px; --radius-panel:16px;
+}
+
+.no-scrollbar{scrollbar-width:none}
+.no-scrollbar::-webkit-scrollbar{display:none}
+
+.bk-dots li{width:auto;height:auto;margin:0}
+.bk-dots li button{width:8px;height:8px;padding:0;border-radius:9999px;background:rgb(255 255 255/.7);box-shadow:0 0 0 1px rgb(0 0 0/.15);font-size:0;transition:width .15s,background-color .15s}
+.bk-dots li button::before{display:none}
+.bk-dots li.slick-active button{width:22px;background:var(--bk-primary-container)}

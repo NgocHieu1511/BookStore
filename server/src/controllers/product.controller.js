@@ -384,7 +384,7 @@ async getBestSeller(req, res) {
       stockProduct: 50,
       descriptionProduct: "Mô tả sách",
       category: "Nhập đúng tên một danh mục đã có",
-      images: "https://res.cloudinary.com/.../a.jpg|https://res.cloudinary.com/.../b.jpg",
+      images: "https://example.com/anh-1.jpg|https://example.com/anh-2.jpg",
       metadata: {},
     };
     const buffer = await io.buildFile([sample], format);
@@ -414,7 +414,7 @@ async getBestSeller(req, res) {
       (await productModel.find({}, "nameProduct").lean()).map((p) => p.nameProduct.trim().toLowerCase()),
     );
 
-    const docs = [];
+    const valid = []; // { doc, line }
     const failed = [];
     rawRows.forEach((raw, i) => {
       const line = i + 2; // dòng 1 là tiêu đề, khớp số dòng trong Excel
@@ -423,11 +423,28 @@ async getBestSeller(req, res) {
         const key = doc.nameProduct.toLowerCase();
         if (existingNames.has(key)) throw new Error("Đã tồn tại sản phẩm trùng tên");
         existingNames.add(key); // chặn trùng ngay trong chính file
-        docs.push(doc);
+        valid.push({ doc, line });
       } catch (e) {
         failed.push({ row: line, name: String(raw?.nameProduct ?? ""), reason: e.message });
       }
     });
+
+    // Đưa ảnh lên Cloudinary (tối đa 3 dòng chạy song song)
+    const docs = [];
+    let cursor = 0;
+    const worker = async () => {
+      while (cursor < valid.length) {
+        const { doc, line } = valid[cursor++];
+        try {
+          doc.imagesProduct = await io.uploadImagesFromUrls(doc.imagesProduct);
+          docs.push(doc);
+        } catch (e) {
+          failed.push({ row: line, name: doc.nameProduct, reason: e.message });
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(3, valid.length) }, worker));
+    failed.sort((a, b) => a.row - b.row);
 
     if (docs.length) {
       await productModel.insertMany(docs);

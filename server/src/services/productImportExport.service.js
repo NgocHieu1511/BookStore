@@ -2,6 +2,9 @@ const path = require("path");
 const { Readable } = require("stream");
 const ExcelJS = require("exceljs");
 const { XMLParser, XMLBuilder } = require("fast-xml-parser");
+const cloudinary = require("../config/Cloudinary");
+
+const MAX_IMAGES_PER_ROW = 10;
 
 const KEYS = [
   "nameProduct", "priceProduct", "discountProduct", "stockProduct",
@@ -148,6 +151,9 @@ function normalizeRow(raw, categoryMap) {
   if (!imagesProduct.length || !imagesProduct.every((u) => /^https?:\/\//i.test(u))) {
     throw new Error("Cần ít nhất 1 URL ảnh hợp lệ (http/https)");
   }
+  if (imagesProduct.length > MAX_IMAGES_PER_ROW) {
+    throw new Error(`Mỗi sản phẩm tối đa ${MAX_IMAGES_PER_ROW} ảnh`);
+  }
 
   let metadata = raw.metadata;
   if (typeof metadata === "string") {
@@ -170,4 +176,47 @@ function normalizeRow(raw, categoryMap) {
   };
 }
 
-module.exports = { KEYS, FORMATS, toRow, buildFile, parseFile, normalizeRow };
+// ---------- ĐƯA ẢNH LÊN CLOUDINARY ----------
+// URL đã nằm trong Cloudinary của chính mình (vd: file xuất ra rồi nhập lại) -> giữ nguyên.
+const isOwnCloudinary = (u) => {
+  try {
+    const { hostname, pathname } = new URL(u);
+    return (
+      hostname === "res.cloudinary.com" &&
+      pathname.startsWith(`/${process.env.CLOUDINARY_CLOUD_NAME}/`)
+    );
+  } catch {
+    return false;
+  }
+};
+
+// Với mỗi URL ngoài: nhờ Cloudinary tự tải về (server không tự fetch URL -> tránh SSRF).
+// Nếu 1 ảnh lỗi: xóa các ảnh vừa đẩy của dòng này rồi báo lỗi, không để ảnh mồ côi.
+async function uploadImagesFromUrls(urls) {
+  const result = [];
+  const uploadedPublicIds = [];
+  try {
+    for (const u of urls) {
+      if (isOwnCloudinary(u)) {
+        result.push(u);
+        continue;
+      }
+      const r = await cloudinary.uploader.upload(u, {
+        folder: "products",
+        resource_type: "image",
+      });
+      uploadedPublicIds.push(r.public_id);
+      result.push(r.url);
+    }
+    return result;
+  } catch (e) {
+    await Promise.all(
+      uploadedPublicIds.map((id) => cloudinary.uploader.destroy(id).catch(() => {})),
+    );
+    throw new Error(`không tải được ảnh (${e?.error?.message || e?.message || "lỗi không rõ"})`);
+  }
+}
+
+module.exports = {
+  KEYS, FORMATS, toRow, buildFile, parseFile, normalizeRow, uploadImagesFromUrls,
+};

@@ -49,64 +49,41 @@ function SearchBox({ mobile = false }) {
 
   const showDropdown = open && debounced.length >= 2 && hits.length > 0;
 
-  return (
-    <div ref={boxRef} className="relative w-full">
-      <form onSubmit={submit} className="flex w-full">
-        <input
-          type="text"
-          value={keyword}
-          onChange={(e) => setKeyword(e.target.value)}
-          onFocus={() => setOpen(true)}
-          placeholder="Tìm kiếm sách, tác giả, nhà xuất bản..."
-          className={`w-full ${mobile ? "h-10" : "h-11"} rounded-l-lg border-2 border-r-0 border-[#c92127] bg-[#f2f4f5] px-4 text-[14px] text-gray-700 outline-none placeholder:text-gray-500`}
-        />
-        <button
-          type="submit"
-          className={`flex ${mobile ? "h-10 w-12" : "h-11 w-16"} items-center justify-center rounded-r-lg bg-[#c92127] text-white hover:bg-[#a30014]`}
-        >
-          <Search size={mobile ? 20 : 22} strokeWidth={2.5} />
-        </button>
-      </form>
+ return (
+  <div ref={boxRef} className="relative w-full font-body">
+    <form role="search" onSubmit={submit}
+      className="flex w-full items-center rounded-full border border-outline-variant bg-surface-container-low px-gutter-md py-1 transition-colors focus-within:border-primary dark:bg-surface-container">
+      <input type="search" value={keyword} onChange={(e) => setKeyword(e.target.value)} onFocus={() => setOpen(true)}
+        aria-label="Tìm cuốn sách tiếp theo của bạn"
+        placeholder={mobile ? "Tìm sách, tác giả, thể loại..." : "Tìm cuốn sách tiếp theo của bạn... (tác giả, thể loại...)"}
+        className="min-w-0 flex-1 border-none bg-transparent px-gutter-sm py-gutter-xs font-body text-body-md text-on-surface outline-none placeholder:text-on-surface-variant" />
+      <button type="submit" aria-label="Tìm kiếm"
+        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-on-primary hover:opacity-90">
+        <Search size={16} strokeWidth={2.5} aria-hidden="true" />
+      </button>
+    </form>
 
-      {showDropdown && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white shadow-lg">
-          {hits.map((item) => (
-            <Link
-              key={item._id}
-              to={`/product/${item._id}`}
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-3 px-3 py-2 hover:bg-gray-50"
-            >
-              <img
-                src={item.imagesProduct?.[1] || item.imagesProduct?.[0]}
-                alt=""
-                className="h-14 w-10 rounded object-cover"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-gray-900">
-                  <Highlight text={item._formatted?.nameProduct ?? item.nameProduct} />
-                </p>
-                {item.author && (
-                  <p className="truncate text-xs text-gray-500">
-                    <Highlight text={item._formatted?.author ?? item.author} />
-                  </p>
-                )}
-              </div>
-              <span className="shrink-0 text-sm font-bold text-[#c92127]">
-                {item.finalPrice?.toLocaleString("vi-VN")}đ
-              </span>
-            </Link>
-          ))}
-          <button
-            onClick={submit}
-            className="w-full border-t border-gray-100 px-3 py-2 text-center text-sm text-[#c92127] hover:bg-gray-50"
-          >
-            Xem tất cả kết quả cho “{keyword.trim()}”
-          </button>
-        </div>
-      )}
-    </div>
-  );
+    {showDropdown && (
+      <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest shadow-lg dark:bg-surface-container-high">
+        {hits.map((item) => (
+          <Link key={item._id} to={`/product/${item._id}`} onClick={() => setOpen(false)}
+            className="flex items-center gap-gutter-md px-gutter-md py-gutter-sm hover:bg-surface-container-low dark:hover:bg-surface-container-highest">
+            <img src={item.imagesProduct?.[1] || item.imagesProduct?.[0]} alt="" className="h-14 w-10 rounded-chip object-cover" />
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-title text-title-sm text-on-surface"><Highlight text={item._formatted?.nameProduct ?? item.nameProduct} /></p>
+              {item.author && <p className="truncate font-body text-body-sm text-on-surface-variant"><Highlight text={item._formatted?.author ?? item.author} /></p>}
+            </div>
+            <span className="shrink-0 font-num text-mono-md tabular-nums text-primary">{item.finalPrice?.toLocaleString("vi-VN")}đ</span>
+          </Link>
+        ))}
+        <button onClick={submit}
+          className="w-full border-t border-outline-variant px-gutter-md py-gutter-sm text-center font-label text-label-lg text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-highest">
+          Xem tất cả kết quả cho “{keyword.trim()}”
+        </button>
+      </div>
+    )}
+  </div>
+);
 }
 
 export default SearchBox;
