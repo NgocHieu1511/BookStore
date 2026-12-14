@@ -10,6 +10,8 @@ const messageRoutes = require("./message.routes");
 const chatbotRoutes = require("./chatbot.routes");
 const flashSaleRoutes = require("./flashSale.routes");
 const statisticalRoutes = require("./statistical.routes");
+const inventoryRoutes = require("./inventory.routes");      
+
 
 function routes(app) {
   app.use("/api/user", usersRoutes);
@@ -24,5 +26,6 @@ function routes(app) {
   app.use("/api/chatbot", chatbotRoutes);
   app.use("/api/flash-sale", flashSaleRoutes);
   app.use("/api/statistical", statisticalRoutes);
+  app.use("/api/inventory", inventoryRoutes);                 // trong hàm routes(app)
 }
 module.exports = routes;

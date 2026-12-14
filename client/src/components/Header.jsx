@@ -1,438 +1,196 @@
-import {
-
-  ShoppingCart,
-  UserRound,
-  Bell,
-  Menu,
-  ChevronDown,
-} from "lucide-react";
-import { useState,useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Avatar, Dropdown, message } from 'antd';
-import {  UserOutlined, DownOutlined} from '@ant-design/icons';
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { Avatar, Dropdown, message } from "antd";
+import { UserOutlined, DownOutlined } from "@ant-design/icons";
+import { BookOpen, ChevronDown, Heart, LayoutGrid, Moon, ShoppingBag, Sun, UserRound } from "lucide-react";
 import { useStore } from "../hooks/useStore";
+import useTheme from "../hooks/useTheme";
 import { requestLogout } from "../config/userRequest";
 import { listCategory } from "../config/categoryRequest";
-import {  useParams } from "react-router-dom";
+import { HOTLINE, FREE_SHIP_FROM } from "../config/siteInfo";
 import SearchBox from "./SearchBox";
 
+const pad = (n) => String(n).padStart(2, "0");
+const actionBtn = "inline-flex items-center gap-gutter-xs font-label text-label-lg text-on-surface-variant transition-colors duration-150 hover:text-primary";
+
 function Header() {
-  const [active, setActive] = useState("Sách Trong Nước");
-  const [showAccount, setShowAccount] = useState(false);
-  const { dataUser, cart} = useStore();
-   const [categories, setCategories] = useState([]);
-   
-   const { id: activeCategory } = useParams();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
+  const { id: activeCategory } = useParams();
+  const { dataUser, cart } = useStore();
+  const { isDark, toggle: toggleTheme } = useTheme();
+  const [categories, setCategories] = useState([]);
+  const [catOpen, setCatOpen] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
+  const catRef = useRef(null);
+  const accountRef = useRef(null);
+  const isHome = pathname === "/";
+  const cartCount = cart?.cart?.products?.length || 0;
 
- 
-
- const menus = [
-  { label: "Bài viết", path: "/blogs" },
-  { label: "Liên hệ", path: "/" },
-  { label: "Yêu thích", path: "/favorite" }, // đổi path cho đúng route của bạn
-  { label: "Giới thiệu", path: "/" },
-];
-  
-  const HandleLogout = async() => {
-      try {
-        await requestLogout();
-            setTimeout(() => {
-                window.location.reload();
-            }, 1000);
-            navigate('/');
-      } catch (error) {
-        message.error(error);
-      }
-    }
-      const userMenuItems = [
-    {
-        key: 'profile',
-        label: 'Thông tin cá nhân',
-        onClick: () => navigate('/info-user'),
-    },
-    {
-        key: 'bookings',
-        label: 'Đơn hàng của tôi',
-        onClick: () => navigate('/order'),
-    },
-    {
-        key: 'logout',
-        label: 'Đăng xuất',
-        onClick: HandleLogout,
-    },
-];
   useEffect(() => {
-    const fetchCategory = async () => {
-      try {
-        const res = await listCategory();
-        setCategories(res.metadata || []);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
-
-    fetchCategory();
-  
+    (async () => {
+      try { const res = await listCategory(); setCategories(res.metadata || []); }
+      catch (e) { console.error("Error fetching categories:", e); }
+    })();
   }, []);
-    
 
+  useEffect(() => {
+    const onDown = (e) => {
+      if (!catRef.current?.contains(e.target)) setCatOpen(false);
+      if (!accountRef.current?.contains(e.target)) setShowAccount(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+  useEffect(() => { setCatOpen(false); setShowAccount(false); }, [pathname]);
+
+  const handleLogout = async () => {
+    try {
+      await requestLogout();
+      setTimeout(() => window.location.reload(), 1000);
+      navigate("/");
+    } catch (error) { message.error(error); }
+  };
+  const userMenuItems = [
+    { key: "profile", label: "Thông tin cá nhân", onClick: () => navigate("/info-user") },
+    { key: "bookings", label: "Đơn hàng của tôi", onClick: () => navigate("/order") },
+    { key: "logout", label: "Đăng xuất", onClick: handleLogout },
+  ];
+
+  const navItems = [
+    { label: "Sách mới", to: { pathname: "/", hash: "#noi-bat" } },
+    { label: "Bán chạy", to: { pathname: "/", hash: "#ban-chay" } },
+    { label: "Flash Sale", to: { pathname: "/", hash: "#flash-sale" }, accent: true },
+    ...categories.slice(0, 4).map((c) => ({ label: c.nameCategory, to: `/category/${c._id}`, path: `/category/${c._id}` })),
+    { label: "Tạp chí sách", to: "/blogs", path: "/blogs" },
+  ];
+  const isActive = (i) => i.path && (pathname === i.path || (i.path === "/blogs" && pathname.startsWith("/blog")));
 
   return (
-    <header className="w-full sticky top-0 z-50 bg-white shadow-sm">
-      {/* ================= TOP BAR ================= */}
-      <div className="hidden md:block bg-[#c92127] text-white">
-        <div className="max-w-[1230px] mx-auto px-6 py-1.5 flex items-center justify-between text-[13px]">
-          {/* Left */}
-          <div className="flex items-center gap-4">
-            <span className="font-bold">BOOKSTORE.COM</span>
-
-            <span className="opacity-90">
-              Cam Kết Chính Hãng - Giao Hàng Nhanh Chóng Toàn Quốc
-            </span>
+    <>
+      {/* Thanh tiện ích */}
+      <div className="border-b border-outline-variant bg-surface-container-low font-body dark:bg-surface-container-lowest">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-gutter-sm px-page-margin py-gutter-xs">
+          <div className="flex flex-wrap items-center gap-x-gutter-md font-body text-body-sm text-on-surface-variant">
+            <span>Hotline: {HOTLINE}</span>
+            <span aria-hidden="true" className="hidden sm:inline">·</span>
+            <span className="hidden sm:inline">Miễn phí vận chuyển từ {FREE_SHIP_FROM}</span>
+            <span aria-hidden="true" className="hidden md:inline">·</span>
+            <Link to="/order" className="hidden hover:text-primary md:inline">Tra cứu đơn hàng</Link>
           </div>
-
-          {/* Right */}
-          <div className="flex items-center gap-5">
-            <a href="#" className="hover:underline">
-              Hỗ trợ
-            </a>
-
-            <a href="#" className="hover:underline">
-              Kiểm tra đơn hàng
-            </a>
+          <div className="flex items-center gap-gutter-md">
+            {isHome && (
+              <button type="button" onClick={toggleTheme} aria-label="Chuyển giao diện sáng tối" aria-pressed={isDark}
+                className="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs text-on-surface hover:border-primary dark:bg-surface-container-high">
+                {isDark ? <Moon size={14} className="text-secondary" /> : <Sun size={14} className="text-secondary" />}
+                <span className="font-label text-label-md">{isDark ? "Tối" : "Sáng"}</span>
+              </button>
+            )}
+            <span className="font-label text-label-md text-on-surface-variant">VN | EN</span>
           </div>
         </div>
       </div>
 
-      {/* ================= MAIN HEADER ================= */}
-      <div className="max-w-[1230px] mx-auto px-4 md:px-6">
-        <div className="py-4 border-b border-gray-200">
-          <div className="flex items-center justify-between gap-5">
-            {/* ================= LOGO ================= */}
-            <Link
-              className="
-                shrink-0
-                text-[26px]
-                md:text-[32px]
-                font-black
-                italic
-                text-[#c92127]
-                tracking-tight
-              "
-              to="/"
-            >
-              Bookstore.com
+      <header className="sticky top-0 z-40 border-b border-outline-variant bg-surface-container-lowest font-body dark:bg-surface-container-low">
+        <div className="mx-auto max-w-7xl px-page-margin">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-lg py-gutter-md">
+            <Link to="/" className="flex shrink-0 items-center gap-gutter-sm">
+              <span className="flex h-9 w-9 items-center justify-center rounded-chip bg-primary text-on-primary"><BookOpen size={20} /></span>
+              <span className="font-headline text-headline-md text-primary">Bookstore.com</span>
             </Link>
 
-            {/* ================= SEARCH ================= */}
-           <div className="hidden md:flex flex-1 max-w-[650px]">
-  <SearchBox />
-</div>
+            <div className="hidden max-w-lg flex-1 md:block"><SearchBox /></div>
 
-            {/* ================= ACTIONS ================= */}
-            <div className="flex items-center gap-4 md:gap-6 text-gray-700">
-              {/* ================= NOTIFICATION ================= */}
-              <button
-                className="
-                  flex
-                  flex-col
-                  items-center
-                  justify-center
-                  hover:text-[#c92127]
-                  transition-colors
-                  group
-                "
-              >
-                <Bell
-                  size={27}
-                  strokeWidth={1.8}
-                  className="group-hover:scale-110 transition-transform"
-                />
-
-                <span className="hidden md:block text-[12px] mt-1">
-                  Thông báo
-                </span>
-              </button>
-
-              {/* ================= CART ================= */}
-              <button
-                onClick={() => navigate("/cart")}
-                className="
-                  relative
-                  flex
-                  flex-col
-                  items-center
-                  justify-center
-                  hover:text-[#c92127]
-                  transition-colors
-                  group
-                "
-              >
-                <ShoppingCart
-                  size={27}
-                  strokeWidth={1.8}
-                  className="group-hover:scale-110 transition-transform"
-                />
-                {/* Badge số lượng */}
-  <span
-    className="
-      absolute 
-      -top-1 
-      -right-1 
-      bg-[#c92127] 
-      text-white 
-      text-[10px] 
-      font-bold 
-      h-4 
-      min-w-4 
-      px-1 
-      rounded-full 
-      flex 
-      items-center 
-      justify-center 
-      leading-none
-    "
-  >
-    {cart?.cart?.products?.length || 0} {/* Thay 3 bằng biến số lượng giỏ hàng của bạn (ví dụ: {cartCount}) */}
-  </span>
-
-               
-
-                <span className="hidden md:block text-[12px] mt-1">
-                  Giỏ hàng
-                </span>
-              </button>
-
-              {/* ================= ACCOUNT ================= */}
-
-              <div className="relative">
-                
-                {/* Account Button */}
-               {dataUser ? (
-   <Dropdown
-    menu={{ items: userMenuItems }}
-                                
-                                placement="bottomRight"
-                                trigger={['click']}
-                              popupRender={(menu) => (
-                                    <div className="bg-white rounded-lg shadow-xl border border-gray-100 mt-1 min-w-[200px] overflow-hidden">
-                                        <div className="px-4 py-3 border-b border-gray-100">
-                                            <p className="font-medium text-gray-800">
-                                                {dataUser.user.fullName || 'Người dùng'}
-                                            </p>
-
-                                            <p className="text-xs text-gray-500 truncate">{dataUser.email}</p>
-                                        </div>
-                                        {menu}
-                                    </div>
-                                )}
-                            >
-                                <div className="flex items-center cursor-pointer gap-2">
-                                    <Avatar
-                                     icon={<UserOutlined />}
-                                     className="bg-green-500 flex items-center justify-center"
-                                     size="large"
-                                     src={dataUser?.user?.avatar || undefined}
-                                     />
-                                    <div className="hidden md:block">
-                                        <span className="text-sm font-medium">{dataUser.user.fullName || 'Người dùng'}</span>
-                                        <DownOutlined className="text-xs ml-1" />
-                                    </div>
-                                </div>
-                            </Dropdown>
-) : (
-  <button
-    onClick={() => setShowAccount(!showAccount)}
-    className="flex flex-col items-center justify-center hover:text-[#c92127] transition-colors group"
-  >
-    <UserRound
-      size={27}
-      strokeWidth={1.8}
-      className="group-hover:scale-110 transition-transform"
-    />
-
-    <span className="hidden md:block text-[12px] mt-1">
-      Tài khoản
-    </span>
-  </button>
-)}
-                 
-               
-
-                {/* ================= ACCOUNT DROPDOWN ================= */}
-                {showAccount && (
-                  <div
-                    className="
-                      absolute
-                      right-0
-                      mt-2
-                      w-64
-                      bg-white
-                      rounded-lg
-                      shadow-lg
-                      border
-                      border-gray-200
-                      p-4
-                      z-50
-                    "
-                  >
-                    <div className="flex flex-col gap-3">
-                      {/* ĐĂNG NHẬP */}
-                      <Link
-                        to="/login"
-                        onClick={() => setShowAccount(false)}
-                        className="
-                          w-full
-                          bg-[#c92127]
-                          text-white
-                          py-2.5
-                          rounded-lg
-                          font-bold
-                          text-center
-                          hover:bg-[#a30014]
-                          transition-colors
-                        "
-                      >
-                        Đăng nhập
-                      </Link>
-
-                      {/* ĐĂNG KÝ */}
-                      <Link
-                        to="/login"
-                        onClick={() => setShowAccount(false)}
-                        className="
-                          w-full
-                          border-2
-                          border-[#c92127]
-                          text-[#c92127]
-                          py-2
-                          rounded-lg
-                          font-bold
-                          text-center
-                          hover:bg-[#c92127]
-                          hover:text-white
-                          transition-colors
-                        "
-                      >
-                        Đăng ký
-                      </Link>
-                    </div>
+            <div className="flex shrink-0 items-center gap-gutter-lg">
+              {/* Danh mục */}
+              <div ref={catRef} className="group relative">
+                <button type="button" onClick={() => setCatOpen((v) => !v)} aria-expanded={catOpen} className={actionBtn}>
+                  <LayoutGrid size={20} />
+                  <span className="hidden lg:inline">Danh mục</span>
+                  <ChevronDown size={14} className="hidden transition-transform group-hover:rotate-180 lg:block" />
+                </button>
+                <div className={`absolute left-1/2 top-full z-50 w-64 -translate-x-1/2 pt-gutter-md transition-all duration-200 ${
+                  catOpen ? "visible translate-y-0 opacity-100" : "invisible translate-y-2 opacity-0 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100"}`}>
+                  <div className="overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest shadow-[0_8px_30px_rgba(0,0,0,0.15)] dark:bg-surface-container-high">
+                    <h3 className="px-gutter-xl pb-gutter-sm pt-gutter-lg font-label text-label-md uppercase tracking-widest text-on-surface-variant">Danh mục sản phẩm</h3>
+                    <ul className="max-h-[380px] space-y-1 overflow-y-auto px-gutter-sm pb-gutter-sm">
+                      {categories.length > 0 ? categories.map((c) => (
+                        <li key={c._id}>
+                          <Link to={`/category/${c._id}`} onClick={() => setCatOpen(false)}
+                            className={`block rounded-ctl px-gutter-lg py-gutter-md font-title text-title-md text-on-surface hover:bg-surface-container-low dark:hover:bg-surface-container-highest ${activeCategory === c._id ? "bg-surface-container-low dark:bg-surface-container-highest" : ""}`}>
+                            {c.nameCategory}
+                          </Link>
+                        </li>
+                      )) : <li className="px-gutter-lg py-gutter-md font-body text-body-md text-on-surface-variant">Chưa có danh mục</li>}
+                    </ul>
                   </div>
+                </div>
+              </div>
+
+              <Link to="/favorite" className={actionBtn}><Heart size={20} /><span className="hidden lg:inline">Yêu thích</span></Link>
+
+              <button type="button" onClick={() => navigate("/cart")} className={`${actionBtn} relative text-on-surface`}>
+                <ShoppingBag size={20} className="text-primary" />
+                <span className="hidden lg:inline">Giỏ hàng (<span className="tabular-nums">{pad(cartCount)}</span>)</span>
+                <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 font-num text-[10px] leading-none text-on-primary lg:hidden">{cartCount}</span>
+              </button>
+
+              <div ref={accountRef} className="relative">
+                {dataUser ? (
+                  <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={["click"]}
+                    popupRender={(menu) => (
+                      <div className="mt-1 min-w-[200px] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest shadow-xl dark:bg-surface-container-high">
+                        <div className="border-b border-outline-variant px-gutter-lg py-gutter-md">
+                          <p className="font-title text-title-sm text-on-surface">{dataUser.user?.fullName || "Người dùng"}</p>
+                          <p className="truncate font-body text-body-sm text-on-surface-variant">{dataUser.user?.email}</p>
+                        </div>
+                        {menu}
+                      </div>
+                    )}>
+                    <div className="flex cursor-pointer items-center gap-gutter-sm">
+                      <Avatar icon={<UserOutlined />} className="flex items-center justify-center bg-primary-container" size="large" src={dataUser?.user?.avatar || undefined} />
+                      <div className="hidden lg:block">
+                        <span className="font-label text-label-lg text-on-surface">{dataUser.user?.fullName || "Người dùng"}</span>
+                        <DownOutlined className="ml-1 text-xs text-on-surface-variant" />
+                      </div>
+                    </div>
+                  </Dropdown>
+                ) : (
+                  <>
+                    <button type="button" onClick={() => setShowAccount((v) => !v)} aria-expanded={showAccount} className={actionBtn}>
+                      <UserRound size={20} /><span className="hidden lg:inline">Tài khoản</span>
+                    </button>
+                    {showAccount && (
+                      <div className="absolute right-0 z-50 mt-gutter-sm w-64 rounded-card border border-outline-variant bg-surface-container-lowest p-gutter-lg shadow-lg dark:bg-surface-container-high">
+                        <div className="flex flex-col gap-gutter-md">
+                          <Link to="/login" onClick={() => setShowAccount(false)} className="w-full rounded-full bg-primary py-gutter-sm text-center font-label text-label-lg text-on-primary hover:opacity-90">Đăng nhập</Link>
+                          <Link to="/login" onClick={() => setShowAccount(false)} className="w-full rounded-full border border-primary py-gutter-sm text-center font-label text-label-lg text-primary hover:bg-primary hover:text-on-primary">Đăng ký</Link>
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </div>
             </div>
           </div>
-
-          {/* ================= MOBILE SEARCH ================= */}
-          <div className="md:hidden mt-4"><SearchBox mobile /></div>
+          <div className="pb-gutter-md md:hidden"><SearchBox mobile /></div>
         </div>
 
-        {/* ================= NAVIGATION ================= */}
-        <nav className="hidden md:flex items-center gap-7 py-3">
-         {/* Category */}
-{/* Category */}
-<div className="relative group shrink-0">
-  <button
-    className="
-      flex items-center gap-2 shrink-0
-      font-bold text-[13px] text-gray-900
-      hover:text-[#c92127] transition-colors
-    "
-  >
-    <Menu size={21} strokeWidth={2.5} />
-   
-    <ChevronDown
-      size={16}
-      className="transition-transform duration-200 group-hover:rotate-180"
-    />
-  </button>
-
-  {/* Dropdown */}
-  <div
-    className="
-      absolute top-full left-0 z-50 pt-3 w-60
-      opacity-0 invisible translate-y-2
-      group-hover:opacity-100 group-hover:visible group-hover:translate-y-0
-      transition-all duration-200 ease-out
-    "
-  >
-    <div className="bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.15)] overflow-hidden">
-      {/* Tiêu đề */}
-      <h3 className="px-6 pt-6 pb-3 text-[20px] font-bold text-gray-500 leading-tight">
-        Danh mục sản phẩm
-      </h3>
-
-      {/* Danh sách */}
-      <ul className="px-3 pb-3 max-h-[380px] overflow-y-auto space-y-1">
-        {categories.length > 0 ? (
-          categories.map((category) => {
-            const isActive = activeCategory === category._id;
-
-            return (
-              <li key={category._id}>
-                <Link
-                  to={`/category/${category._id}`}
-                  
-                  className={`
-                    block px-4 py-4 rounded-xl
-                    text-[15px] font-bold text-gray-900
-                    transition-colors
-                    ${
-                      isActive
-                        ? "bg-[#f3f4f6]"
-                        : "hover:bg-[#f3f4f6]"
-                    }
-                  `}
-                >
-                  {category.nameCategory}
-                </Link>
-              </li>
-            );
-          })
-        ) : (
-          <li className="px-4 py-4 text-sm text-gray-400">
-            Chưa có danh mục
-          </li>
-        )}
-      </ul>
-    </div>
-  </div>
-</div>
-        
-
-          {/* Menu */}
-          {menus.map((menu) => (
-  <Link
-    key={menu.label}
-    to={menu.path}
-    onClick={() => setActive(menu.label)}
-    className={`
-      relative
-      shrink-0
-      text-[13px]
-      font-semibold
-      whitespace-nowrap
-      transition-colors
-      pb-1
-      ${
-        active === menu.label
-          ? "text-[#c92127]"
-          : "text-gray-800 hover:text-[#c92127]"
-      }
-    `}
-  >
-    {menu.label}
-
-    {active === menu.label && (
-      <span className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-[#c92127]" />
-    )}
-  </Link>
-))}
+        <nav aria-label="Danh mục chính" className="border-t border-outline-variant">
+          <div className="no-scrollbar mx-auto flex max-w-7xl items-center gap-gutter-xl overflow-x-auto px-page-margin py-gutter-sm md:justify-center">
+            {navItems.map((item) => (
+              <Link key={item.label} to={item.to} aria-current={isActive(item) ? "page" : undefined}
+                className={`shrink-0 whitespace-nowrap border-b-2 py-0.5 font-label text-label-md uppercase tracking-wide transition-colors ${
+                  isActive(item) ? "border-primary text-primary"
+                  : item.accent ? "border-transparent text-primary hover:border-primary"
+                  : "border-transparent text-on-surface-variant hover:text-primary"}`}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
         </nav>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }
-
 export default Header;

@@ -11,6 +11,7 @@ import ControllerUser from './Components/Users/User';
 import Blog from './Components/Blog/Blog';
 import DashboardOverview from './DashboardOverview';
 import Feedback from './Components/Feedback/Feedback';
+import Inventory from './Components/Inventory/Inventory';
 function HomePage({ type }) {
     useEffect(() => {
         document.title = 'Trang chủ';
@@ -38,6 +39,8 @@ function HomePage({ type }) {
                 <Blog />
             ) : type === 9 ? (
                 <Feedback />
+            ) : type === 10 ? (
+                <Inventory />
             ) : null}
         </div>
     );

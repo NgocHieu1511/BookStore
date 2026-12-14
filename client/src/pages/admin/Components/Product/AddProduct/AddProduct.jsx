@@ -41,7 +41,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
     const [name, setName] = useState('');
     const [price, setPrice] = useState('');
     const [discount, setDiscount] = useState(0); // THÊM STATE DISCOUNT DÀNH CHO BẮT BUỘC BACKEND
-    const [quantity, setQuantity] = useState('');
     const [description, setDescription] = useState('');
 
     const [company, setCompany] = useState('');
@@ -112,7 +111,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
             setName('');
             setPrice('');
             setDiscount(0);
-            setQuantity('');
             setDescription('');
             setCompany('');
             setPublicationDate('');
@@ -129,7 +127,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
         setName(dataOneProduct?.nameProduct ?? dataOneProduct?.name ?? '');
         setPrice(dataOneProduct?.priceProduct ?? dataOneProduct?.price ?? '');
         setDiscount(dataOneProduct?.discountProduct ?? 0);
-        setQuantity(dataOneProduct?.stockProduct ?? dataOneProduct?.quantity ?? '');
         setDescription(dataOneProduct?.descriptionProduct ?? dataOneProduct?.description ?? '');
 
         const metadata = dataOneProduct?.metadata || {};
@@ -170,7 +167,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
         try {
             if (!name.trim()) return toast.error('Vui lòng nhập tên sản phẩm');
             if (!price) return toast.error('Vui lòng nhập giá sản phẩm');
-            if (!quantity) return toast.error('Vui lòng nhập số lượng');
             if (!description.trim()) return toast.error('Vui lòng nhập mô tả');
             if (!selectCategory?._id) return toast.error('Vui lòng chọn danh mục');
             if (images.length === 0) return toast.error('Vui lòng chọn ít nhất một ảnh');
@@ -184,7 +180,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
             // QUAN TRỌNG: Gửi discountProduct (Backend yêu cầu bắt buộc)
             formData.append('discountProduct', discount !== '' ? discount : 0);
             
-            formData.append('stockProduct', quantity);
             formData.append('descriptionProduct', description);
             formData.append('categoryProduct', selectCategory._id);
             formData.append('metadata', JSON.stringify(metadata));
@@ -198,7 +193,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
             setName('');
             setPrice('');
             setDiscount(0);
-            setQuantity('');
             setDescription('');
             setCompany('');
             setPublicationDate('');
@@ -221,7 +215,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
             if (!productId) return toast.error('Không tìm thấy ID sản phẩm');
             if (!name.trim()) return toast.error('Vui lòng nhập tên sản phẩm');
             if (!price) return toast.error('Vui lòng nhập giá sản phẩm');
-            if (!quantity) return toast.error('Vui lòng nhập số lượng');
             if (!selectCategory?._id) return toast.error('Vui lòng chọn danh mục');
 
             const metadata = { company, publicationDate, type, size, page, publishingHouse,  author };
@@ -239,7 +232,6 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
                 .map((item) => item.raw);
             formData.append('oldImagesProduct', JSON.stringify(oldImagesToKeep));
 
-            formData.append('stockProduct', quantity);
             formData.append('descriptionProduct', description);
             formData.append('categoryProduct', selectCategory._id);
             formData.append('metadata', JSON.stringify(metadata));
@@ -294,14 +286,16 @@ function AddProduct({ dataOneProduct, setTypeBack, setDataOneProduct }) {
                             fullWidth
                         /> */}
 
-                        <TextField
-                            label="Số lượng sản phẩm *"
-                            variant="outlined"
-                            type="number"
-                            onChange={(e) => setQuantity(e.target.value)}
-                            value={quantity}
-                            fullWidth
-                        />
+                        {(dataOneProduct?._id || dataOneProduct?.id) && (
+                            <p className="rounded-lg bg-gray-50 px-4 py-3 text-sm text-gray-600">
+                                Tồn kho hiện tại:{' '}
+                                <b className="text-gray-800">
+                                    {Number(dataOneProduct?.stockProduct) || 0}
+                                </b>
+                                . Muốn thay đổi, vào mục <b>Kho Hàng</b> để nhập
+                                kho, xuất kho hoặc kiểm kê.
+                            </p>
+                        )}
 
                         <TextField
                             label="Công ty phát hành"

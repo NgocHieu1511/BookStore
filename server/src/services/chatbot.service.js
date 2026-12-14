@@ -1,18 +1,21 @@
-const { GoogleGenAI } = require("@google/genai");
+// Chatbot dùng model chạy LOCAL qua Ollama (không cần API key).
+// Thay thế hoàn toàn file server/src/services/chatbot.service.js
 const productSearch = require("./productSearch.service");
 
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash";
+const OLLAMA_HOST = process.env.OLLAMA_HOST || "http://127.0.0.1:11434";
+const MODEL = process.env.OLLAMA_MODEL || "bookstore-bot";
+const TIMEOUT_MS = Number(process.env.OLLAMA_TIMEOUT_MS) || 60000;
 
 const SYSTEM = `Bạn là trợ lý bán sách của cửa hàng BookStore.
-- Chỉ tư vấn dựa trên "Sách liên quan" được cung cấp. Không bịa tên sách, tác giả, giá.
+- Chỉ tư vấn dựa trên danh sách sách được cung cấp. Không bịa tên sách, tác giả, giá.
+- Khi giới thiệu sách, ghi đúng nguyên tên sách như trong danh sách.
+- Nếu khách chỉ chào hỏi hoặc không hỏi về sách, trả lời bình thường, không giới thiệu sách.
 - Nếu danh sách không có sách phù hợp, nói thẳng và gợi ý khách thử từ khóa khác.
 - Không khẳng định về tồn kho, thời gian giao hàng hay khuyến mãi nếu không có trong dữ liệu.
 - Trả lời bằng tiếng Việt, thân thiện, ngắn gọn (tối đa khoảng 5 câu). Không dùng markdown.`;
 
 const vnd = (n) => Number(n).toLocaleString("vi-VN") + "đ";
 
-// Dữ liệu từ Meili và từ fallback Mongo có hình dạng hơi khác nhau -> chuẩn hóa
 const normalize = (h) => {
   const discount = h.discountProduct || 0;
   return {
@@ -24,6 +27,23 @@ const normalize = (h) => {
   };
 };
 
+// Từ không giúp ích cho việc tìm sách
+const STOP_WORDS = new Set(
+  ("xin chào hello hi bạn mình tôi em anh chị ơi ạ nhé với cho giúp gợi ý tư vấn " +
+    "tìm kiếm mua muốn cần có không nào gì một vài cuốn quyển sách về được thể loại " +
+    "giá bao nhiêu cảm ơn")
+    .normalize("NFC")
+    .split(" "),
+);
+
+const toKeywords = (question) =>
+  question
+    .normalize("NFC")
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w && !STOP_WORDS.has(w))
+    .join(" ");
+
 async function search(params) {
   try {
     return await productSearch.searchProducts(params);
@@ -34,29 +54,68 @@ async function search(params) {
 }
 
 async function findProducts(question) {
-  let res = await search({ q: question, page: 1, limit: 5 });
-  // Không khớp gì -> gợi ý sách bán chạy
-  if (!res.hits.length) {
-    res = await search({ q: "", page: 1, limit: 5, sort: "bestseller" });
+  const q = toKeywords(question);
+  if (q) {
+    const res = await search({ q, page: 1, limit: 5 });
+    if (res.hits.length) return { products: res.hits.map(normalize), matched: true };
   }
-  return res.hits.map(normalize);
+  const res = await search({ q: "", page: 1, limit: 5, sort: "bestseller" });
+  return { products: res.hits.map(normalize), matched: false };
 }
 
-// Chuyển lịch sử từ client sang định dạng của Gemini
-function toContents(history) {
+const clean = (s) => s.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+
+// Chỉ giữ những cuốn mà câu trả lời thật sự nhắc tên
+function mentionedProducts(answer, products) {
+  const text = clean(answer);
+  return products.filter((p) => {
+    const full = clean(p.name);
+    // Phần tên chính, trước " - ", ":" hoặc "("
+    const main = full.split(/ - | – |:|\(/)[0].trim();
+    return text.includes(full) || (main.length >= 6 && text.includes(main));
+  });
+}
+
+// Ollama dùng role: system | user | assistant
+function toMessages(history) {
   const past = history
     .slice(-6)
     .filter((m) => m && typeof m.text === "string" && m.text.trim())
     .map((m) => ({
-      role: m.sender === "user" ? "user" : "model",
-      parts: [{ text: m.text.slice(0, 500) }],
+      role: m.sender === "user" ? "user" : "assistant",
+      content: m.text.slice(0, 500),
     }));
-  while (past.length && past[0].role === "model") past.shift(); // lượt đầu phải là user
+  while (past.length && past[0].role === "assistant") past.shift();
   return past;
 }
 
+async function callOllama(messages) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
+  try {
+    const r = await fetch(`${OLLAMA_HOST}/api/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: ctrl.signal,
+      body: JSON.stringify({
+        model: MODEL,
+        messages,
+        stream: false,
+        keep_alive: "30m", // giữ model trong RAM, các câu sau trả lời nhanh hơn
+        options: { temperature: 0.3, num_ctx: 4096 },
+      }),
+    });
+    if (!r.ok) throw new Error(`Ollama ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const data = await r.json();
+    // Một số model (qwen3...) in phần suy nghĩ trong <think>...</think> -> loại bỏ
+    return (data.message?.content || "").replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function askChatbot({ question, history = [] }) {
-  const products = await findProducts(question);
+  const { products, matched } = await findProducts(question);
   const context = products
     .map(
       (p, i) =>
@@ -65,21 +124,31 @@ async function askChatbot({ question, history = [] }) {
     )
     .join("\n");
 
-  const response = await ai.models.generateContent({
-    model: MODEL,
-    contents: [
-      ...toContents(history),
-      {
-        role: "user",
-        parts: [{ text: `Sách liên quan:\n${context}\n\nCâu hỏi của khách: ${question}` }],
-      },
-    ],
-    config: { systemInstruction: SYSTEM, temperature: 0.4 },
-  });
+  const label = matched
+    ? "Sách tìm được theo câu hỏi"
+    : "Không tìm thấy sách khớp câu hỏi. Sách bán chạy (chỉ giới thiệu nếu khách muốn gợi ý)";
+
+  const messages = [
+    { role: "system", content: SYSTEM },
+    ...toMessages(history),
+    { role: "user", content: `${label}:\n${context}\n\nCâu hỏi của khách: ${question}` },
+  ];
+
+  let answer = "";
+  try {
+    answer = await callOllama(messages);
+  } catch (err) {
+    // Ollama chưa bật / model chưa tải / quá thời gian -> không làm sập chatbot
+    console.error("[Chatbot] Ollama lỗi:", err.message);
+    return {
+      answer: "Hiện trợ lý AI đang bận, mình gợi ý nhanh vài cuốn có thể phù hợp với bạn bên dưới nhé.",
+      products: products.slice(0, 3),
+    };
+  }
 
   return {
-    answer: response.text || "Xin lỗi, mình chưa trả lời được câu này. Bạn hỏi lại giúp mình nhé.",
-    products,
+    answer: answer || "Xin lỗi, mình chưa trả lời được câu này. Bạn hỏi lại giúp mình nhé.",
+    products: mentionedProducts(answer, products).slice(0, 3),
   };
 }
 

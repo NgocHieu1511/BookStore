@@ -1,113 +1,43 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, Newspaper } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { requestGetBlogs } from "../config/blogRequest";
 import TimeAgo from "../utils/TimeAgo";
 
-// Bỏ thẻ HTML của TinyMCE để lấy đoạn trích ngắn
-const getExcerpt = (html = "", max = 140) => {
-  const text = html
-    .replace(/<[^>]*>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-  return text.length > max ? text.slice(0, max) + "..." : text;
-};
-
 function LatestBlogs() {
   const [blogs, setBlogs] = useState([]);
-
   useEffect(() => {
     (async () => {
-      try {
-        const res = await requestGetBlogs({ limit: 4 });
-        setBlogs(res.metadata || []);
-      } catch (error) {
-        console.error("Error fetching latest blogs:", error);
-      }
+      try { const res = await requestGetBlogs({ limit: 3 }); setBlogs(res.metadata || []); }
+      catch (e) { console.error("Error fetching latest blogs:", e); }
     })();
   }, []);
 
-  if (blogs.length === 0) return null;   // chưa có bài viết thì ẩn cả khối
-
-  const [featured, ...others] = blogs;
+  if (blogs.length === 0) return null;
 
   return (
-    <section className="rounded-lg bg-white p-4 shadow-sm md:p-6">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-gray-200 pb-3">
-        <h2 className="flex items-center gap-2 text-lg font-bold uppercase text-gray-900">
-          <Newspaper className="text-[#c92127]" size={26} />
-          Bài viết mới
-        </h2>
-        <Link
-          to="/blogs"
-          className="flex items-center text-sm font-semibold text-[#c92127] hover:underline"
-        >
-          Xem tất cả <ChevronRight size={18} />
+    <section id="tap-chi" aria-labelledby="magazine-heading" className="flex scroll-mt-36 flex-col gap-gutter-lg">
+      <div className="flex items-end justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-md uppercase tracking-widest text-on-surface-variant">TẠP CHÍ ĐỌC SÁCH</span>
+          <h2 id="magazine-heading" className="font-headline text-headline-lg-mobile uppercase text-on-surface md:text-headline-lg">Tạp chí tri thức &amp; góc đọc</h2>
+        </div>
+        <Link to="/blogs" className="inline-flex shrink-0 items-center gap-gutter-xs font-label text-label-lg text-primary hover:underline">
+          Xem tất cả bài viết <ArrowRight size={16} />
         </Link>
       </div>
-
-      <div className="mt-4 grid grid-cols-1 gap-5 md:grid-cols-5">
-        {/* Bài nổi bật */}
-        <Link
-          to={`/blog/${featured._id}`}
-          className="group md:col-span-3 overflow-hidden rounded-lg border border-gray-100 transition hover:shadow-md"
-        >
-          <div className="aspect-[16/9] overflow-hidden bg-gray-100">
-            <img
-              src={featured.image}
-              alt={featured.nameBlog}
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-            />
-          </div>
-          <div className="p-4">
-            <h3 className="line-clamp-2 text-lg font-bold group-hover:text-[#c92127]">
-              {featured.nameBlog}
-            </h3>
-            <p className="mt-2 line-clamp-3 text-sm text-gray-600">
-              {getExcerpt(featured.content, 200)}
-            </p>
-            <p className="mt-2 text-xs text-gray-400">
-              <TimeAgo createdAt={featured.createdAt} />
-            </p>
-          </div>
-        </Link>
-
-        {/* Các bài còn lại */}
-        <div className="flex flex-col gap-4 md:col-span-2">
-          {others.map((blog) => (
-            <Link
-              key={blog._id}
-              to={`/blog/${blog._id}`}
-              className="group flex gap-3 rounded-lg border border-gray-100 p-2 transition hover:shadow-md"
-            >
-              <div className="h-24 w-32 shrink-0 overflow-hidden rounded bg-gray-100">
-                <img
-                  src={blog.image}
-                  alt={blog.nameBlog}
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-              </div>
-              <div className="min-w-0">
-                <h3 className="line-clamp-2 text-sm font-bold group-hover:text-[#c92127]">
-                  {blog.nameBlog}
-                </h3>
-                <p className="mt-1 line-clamp-2 text-xs text-gray-600">
-                  {getExcerpt(blog.content, 90)}
-                </p>
-                <p className="mt-1 text-xs text-gray-400">
-                  <TimeAgo createdAt={blog.createdAt} />
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+      <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-3">
+        {blogs.map((b) => (
+          <Link key={b._id} to={`/blog/${b._id}`} className="group flex h-full flex-col gap-gutter-md">
+            <div className="aspect-[16/9] overflow-hidden rounded-card border border-outline-variant bg-surface-container">
+              <img src={b.image} alt={b.nameBlog} loading="lazy" className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105" />
+            </div>
+            <h3 className="text-balance font-headline text-headline-md text-on-surface transition-colors group-hover:text-primary">{b.nameBlog}</h3>
+            <p className="font-body text-body-sm text-on-surface-variant"><TimeAgo createdAt={b.createdAt} /></p>
+          </Link>
+        ))}
       </div>
     </section>
   );
 }
-
 export default LatestBlogs;

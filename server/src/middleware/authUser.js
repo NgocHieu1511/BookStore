@@ -42,6 +42,7 @@ const authAdmin = async (req, res, next) => {
     if (!findUser.isAdmin) {
       throw new ForbiddenError("Bạn không có quyền truy cập");
     }
+    req.user = decoded.id; 
 
     next();
   } catch (error) {

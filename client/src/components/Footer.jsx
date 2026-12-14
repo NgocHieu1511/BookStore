@@ -1,203 +1,61 @@
-import { MapPin, Mail, Phone, Play } from "lucide-react";
+import { Link } from "react-router-dom";
+import { BookOpen, MapPin, Phone, Mail, Smartphone } from "lucide-react";
+import { HOTLINE, SUPPORT_EMAIL, ADDRESS, COMPANY } from "../config/siteInfo";
+
+const cols = [
+  { title: "VỀ BOOKSTORE", links: [["Về chúng tôi", "#"], ["Tạp chí sách", "/blogs"], ["Tuyển dụng", "#"], ["Liên hệ", "#"]] },
+  { title: "DỊCH VỤ KHÁCH HÀNG", links: [["Chính sách đổi trả", "#"], ["Giao hàng hỏa tốc", "#"], ["Bảo mật thanh toán", "#"], ["Điều khoản sử dụng", "#"], ["Câu hỏi thường gặp (FAQs)", "#"]] },
+];
+const box = "rounded-chip border border-inverse-on-surface/25 dark:border-outline-variant";
 
 function Footer() {
   return (
-    <footer className="bg-white mt-8 border-t border-gray-200">
-      {/* Footer Main */}
-      <div className="max-w-[1230px] mx-auto px-6 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          {/* BRAND */}
-          <div className="md:border-r border-gray-200 pr-6">
-            <h2 className="text-3xl font-black italic text-red-700">
-              Bookstore.com
-            </h2>
-
-            <p className="text-sm text-gray-600 leading-relaxed mt-4">
-              Thôn Đại Phùng, xã Đan Phượng, TP. Hà Nội, Việt Nam
-            </p>
-
-            <p className="text-sm text-gray-600 leading-relaxed mt-2">
-              Công Ty Cổ Phần Phát Hành Sách Hà Nội - BOOKSTORE.COM
-            </p>
-
-            {/* CONTACT */}
-            <div className="flex flex-col gap-3 mt-5">
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <MapPin size={18} className="text-red-700 shrink-0" />
-                <span>TP. Hà Nội, Việt Nam</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Phone size={18} className="text-red-700 shrink-0" />
-                <span>1900 6656</span>
-              </div>
-
-              <div className="flex items-center gap-2 text-sm text-gray-600">
-                <Mail size={18} className="text-red-700 shrink-0" />
-                <span>support@bookstore.com</span>
-              </div>
-            </div>
-
-            {/* SOCIAL */}
-            <div className="flex gap-3 mt-5">
-              {/* Facebook */}
-              <a
-                href="#"
-                aria-label="Facebook"
-                className="w-9 h-9 rounded bg-blue-600 flex items-center justify-center text-white font-bold hover:opacity-80 transition"
-              >
-                f
-              </a>
-
-              {/* Youtube */}
-              <a
-                href="#"
-                aria-label="Youtube"
-                className="w-9 h-9 rounded bg-red-600 flex items-center justify-center text-white hover:opacity-80 transition"
-              >
-                <Play size={18} fill="white" />
-              </a>
-            </div>
+    <footer className="border-t border-outline-variant bg-inverse-surface font-body text-inverse-on-surface dark:bg-surface-container-lowest dark:text-on-surface">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-gutter-2xl px-page-margin py-section md:grid-cols-2 lg:grid-cols-4">
+        <div className="flex flex-col gap-gutter-md">
+          <div className="flex items-center gap-gutter-sm">
+            <BookOpen size={22} className="text-secondary-container dark:text-secondary" />
+            <span className="font-headline text-headline-md">Bookstore.com</span>
           </div>
-
-          {/* DỊCH VỤ */}
-          <div>
-            <h3 className="text-sm font-bold text-gray-900 uppercase mb-4">
-              Dịch vụ
-            </h3>
-
-            <div className="flex flex-col gap-3">
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Điều khoản sử dụng
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chính sách bảo mật thông tin cá nhân
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chính sách bảo mật thanh toán
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Giới thiệu Bookstore.com
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Hệ thống trung tâm - nhà sách
-              </a>
-            </div>
+          <p className="font-body text-body-sm opacity-80">Người bạn đồng hành tin cậy trên hành trình tri thức của độc giả Việt Nam.</p>
+          <p className="font-body text-body-sm opacity-80">{COMPANY}</p>
+          <div className="flex flex-col gap-gutter-xs font-body text-body-sm opacity-80">
+            <span className="inline-flex items-start gap-gutter-xs"><MapPin size={14} className="mt-0.5 shrink-0" />{ADDRESS}</span>
+            <span className="inline-flex items-center gap-gutter-xs"><Phone size={14} />{HOTLINE}</span>
+            <span className="inline-flex items-center gap-gutter-xs"><Mail size={14} />{SUPPORT_EMAIL}</span>
           </div>
+        </div>
 
-          {/* HỖ TRỢ */}
-          <div>
-            <h3 className="text-sm font-bold text-gray-900 uppercase mb-4">
-              Hỗ trợ
-            </h3>
-
-            <div className="flex flex-col gap-3">
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chính sách đổi - trả - hoàn tiền
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chính sách bảo hành - bồi hoàn
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chính sách vận chuyển
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chính sách khách sỉ
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Phương thức thanh toán
-              </a>
-            </div>
+        {cols.map((c) => (
+          <div key={c.title} className="flex flex-col gap-gutter-md">
+            <h3 className="font-title text-title-sm uppercase tracking-wider">{c.title}</h3>
+            <ul className="flex flex-col gap-gutter-sm font-body text-body-md opacity-80">
+              {c.links.map(([label, to]) => (
+                <li key={label}>{to.startsWith("/") ? <Link to={to} className="hover:underline">{label}</Link> : <a href={to} className="hover:underline">{label}</a>}</li>
+              ))}
+            </ul>
           </div>
+        ))}
 
-          {/* TÀI KHOẢN */}
-          <div>
-            <h3 className="text-sm font-bold text-gray-900 uppercase mb-4">
-              Tài khoản của tôi
-            </h3>
-
-            <div className="flex flex-col gap-3">
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Đăng nhập / Tạo mới tài khoản
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Thay đổi địa chỉ khách hàng
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Chi tiết tài khoản
-              </a>
-
-              <a
-                href="#"
-                className="text-sm text-gray-600 hover:text-red-700 transition"
-              >
-                Lịch sử mua hàng
-              </a>
+        <div className="flex flex-col gap-gutter-md">
+          <h3 className="font-title text-title-sm uppercase tracking-wider">TẢI ỨNG DỤNG &amp; ĐỐI TÁC</h3>
+          <div className="flex flex-wrap gap-gutter-sm">
+            {["App Store", "Google Play"].map((s) => (
+              <span key={s} className={`${box} inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs font-label text-label-md`}><Smartphone size={14} />{s}</span>
+            ))}
+          </div>
+          <div className="flex flex-col gap-gutter-xs pt-gutter-xs">
+            <span className="font-label text-label-md opacity-80">THANH TOÁN AN TOÀN</span>
+            <div className="flex flex-wrap gap-gutter-xs font-num text-label-md">
+              {["VISA", "MC", "MoMo", "ZaloPay"].map((p) => <span key={p} className={`${box} px-gutter-sm py-gutter-xs`}>{p}</span>)}
             </div>
           </div>
         </div>
       </div>
-
-      {/* COPYRIGHT */}
-      <div className="bg-gray-100 py-4">
-        <div className="max-w-[1230px] mx-auto px-6 text-center">
-          <p className="text-sm text-gray-500">
-            © 2024 - Bản quyền của Công Ty Cổ Phần Phát Hành Sách -
-            Bookstore.com
-          </p>
-        </div>
+      <div className="border-t border-inverse-on-surface/20 py-gutter-lg text-center dark:border-outline-variant">
+        <p className="font-body text-body-sm opacity-75">© {new Date().getFullYear()} Bookstore.com. All rights reserved.</p>
       </div>
     </footer>
   );
 }
-
 export default Footer;

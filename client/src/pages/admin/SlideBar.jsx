@@ -1,5 +1,5 @@
 
-import { House, FileText, MessageCircle, ShoppingCart, Layers, Tag, Users, BookOpen, Percent, Star } from "lucide-react";
+import { House, FileText, MessageCircle, ShoppingCart, Layers, Tag, Users, BookOpen, Percent, Star, Warehouse } from "lucide-react";
 
 function SlideBar({ setType, type }) {
   // Danh sách chức năng trong Sidebar
@@ -50,6 +50,7 @@ function SlideBar({ setType, type }) {
       icon: BookOpen,
     },
         { id: 9, title: "Đánh Giá", icon: Star },
+        { id: 10, title: "Kho Hàng", icon: Warehouse },
   ];
 
   // Xử lý khi chọn menu

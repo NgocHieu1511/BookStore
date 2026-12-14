@@ -1,276 +1,176 @@
-import { useEffect, useState } from "react";
-import {
-  ChevronRight,
-  Gift,
- Truck,
-  ShieldCheck,
-  RefreshCcw,
-  Headset,
-} from "lucide-react";
-
+import { useEffect, useMemo, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { BadgeCheck, Gift, Headset, RefreshCw, Zap, BookOpen } from "lucide-react";
 import { listCategory } from "../config/categoryRequest";
 import { listProducts } from "../config/productRequest";
-import ProductCard from "./ProductCard";
-import WeeklyBestSeller from "./WeeklyBestSeller";
+import Banner from "./Banner";
+import BookCard from "./BookCard";
 import FlashSale from "./FlashSale";
-import LatestBlogs from "./LatestBlogs";
+import WeeklyBestSeller from "./WeeklyBestSeller";
 import CustomerFeedback from "./CustomerFeedback";
+import LatestBlogs from "./LatestBlogs";
+import { listLatestFeedback } from "../config/feedbackRequest";
+
+const trust = [
+  { icon: Zap, text: "Giao hỏa tốc trong ngày" },
+  { icon: BadgeCheck, text: "Cam kết sách thật 100%" },
+  { icon: RefreshCw, text: "Đổi trả trong 15 ngày" },
+  { icon: Headset, text: "Hỗ trợ độc giả 24/7" },
+  { icon: Gift, text: "Quà tặng cho mọi đơn hàng" },
+];
+const catIdOf = (p) => p.categoryProduct?._id || p.categoryProduct;
+const tabOn = "bg-primary text-on-primary";
+const tabOff = "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary dark:bg-surface-container";
 
 function HomePage() {
+  const { hash, key } = useLocation();
   const [categories, setCategories] = useState([]);
   const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState("all");
+  const [feedbackSummary, setFeedbackSummary] = useState({
+    averageRating: 0,
+    totalReviews: 0,
+    recentUsers: [],
+  });
 
   useEffect(() => {
-    const fetchCategory = async () => {
+    (async () => {
+      try { const r = await listCategory(); setCategories(r.metadata || []); } catch (e) { console.error(e); }
+    })();
+    (async () => {
+      try { const r = await listProducts(); setProducts(r.metadata || []); }
+      catch (e) { console.error(e); }
+      finally { setLoading(false); }
+    })();
+    (async () => {
       try {
-        const res = await listCategory();
-        setCategories(res.metadata || []);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
-
-    const fetchProducts = async () => {
-      try {
-        const res = await listProducts();
-        setProducts(res.metadata || []);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-      }
-    };
-
-    fetchCategory();
-    fetchProducts();
+        const r = await listLatestFeedback();
+        const feedbacks = r?.metadata?.feedbacks || [];
+        const recentUsers = Array.from(
+          new Map(
+            feedbacks
+              .filter((item) => item.userId)
+              .map((item) => [item.userId._id || item.userId.fullName, item.userId])
+          ).values()
+        ).slice(0, 3);
+        setFeedbackSummary({
+          averageRating: r?.metadata?.averageRating || 0,
+          totalReviews: r?.metadata?.totalReviews || 0,
+          recentUsers,
+        });
+      } catch (e) { console.error(e); }
+    })();
   }, []);
 
-  // 8 danh mục hiển thị ở khu vực shortcut
-  const benefitItems = [
-    {
-        icon: Truck,
-        title: "Giao Hàng Siêu Tốc",
-        description: "Nội thành 24h, freeship từ 250k",
-      },
-      {
-        icon: ShieldCheck,
-        title: "100% Sách Thật",
-        description: "Cam kết chính hãng từ NXB",
-      },
-      {
-        icon: RefreshCcw,
-        title: "Đổi Trả Dễ Dàng",
-        description: "30 ngày miễn phí thu hồi",
-      },
-      {
-        icon: Gift,
-        title: "Tích Lũy F-Point",
-        description: "Tích lũy 5% mỗi đơn mua",
-      },
-      {
-        icon: Headset,
-        title: "Hỗ Trợ Tận Tâm 24/7",
-        description: "Hotline 1900 636467 tư vấn",
-      },
-  ];
+  // Cuộn tới mục neo (#noi-bat, #ban-chay, #flash-sale...) kể cả khi tới từ trang khác
+  useEffect(() => {
+    if (!hash) return;
+    const id = decodeURIComponent(hash.slice(1));
+    let tries = 0, timer;
+    const go = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      else if (tries++ < 15) timer = setTimeout(go, 200);
+    };
+    go();
+    return () => clearTimeout(timer);
+  }, [hash, key]);
+
+  const heroCovers = useMemo(
+    () => [...products].filter((p) => p.imagesProduct?.length).sort((a, b) => (b.countBuy || 0) - (a.countBuy || 0)).slice(0, 3),
+    [products],
+  );
+  const counts = useMemo(() => {
+    const m = {};
+    products.forEach((p) => { const id = catIdOf(p); m[id] = (m[id] || 0) + 1; });
+    return m;
+  }, [products]);
+  const tabs = [{ id: "all", label: "Tất cả" }, ...categories.slice(0, 4).map((c) => ({ id: c._id, label: c.nameCategory }))];
+  const featured = useMemo(
+    () => products.filter((p) => tab === "all" || catIdOf(p) === tab).slice(0, 10),
+    [products, tab],
+  );
 
   return (
-    <div className="w-full bg-[#F2F4F5] text-[#191c1d]">
-      <main className="mx-auto flex w-full max-w-[1230px] flex-col gap-6 px-3 py-6 md:px-6">
-        {/* =====================================================
-            CATEGORY SHORTCUTS
-        ====================================================== */}
-        <section className="rounded-lg bg-white p-4 shadow-sm md:p-6">
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-5 md:gap-2">
-        {benefitItems.map((item) => {
-            const Icon = item.icon;
+    <main className="flex-1">
+      <Banner covers={heroCovers} feedbackSummary={feedbackSummary} />
 
-            return (
-                <div
-                    key={item.title}
-                    className="
-                        group
-                        flex
-                        items-center
-                        gap-3
-                        rounded-lg
-                        p-2.5
-                        transition-colors
-                        hover:bg-gray-50
-                    "
-                >
-                    {/* Icon */}
-                    <div
-                        className="
-                            flex
-                            h-12
-                            w-12
-                            shrink-0
-                            items-center
-                            justify-center
-                            rounded-full
-                            bg-[#FFD6D6]/40
-                            text-[#c92127]
-                            transition
-                            group-hover:bg-[#FFD6D6]
-                        "
-                    >
-                        <Icon size={26} strokeWidth={1.8} />
-                    </div>
-
-                    {/* Nội dung */}
-                    <div className="flex min-w-0 flex-col">
-                        <span className="truncate text-sm font-bold text-[#191c1d]">
-                            {item.title}
-                        </span>
-
-                        <span className="text-[11px] leading-tight text-gray-500">
-                            {item.description}
-                        </span>
-                    </div>
-                </div>
-            );
-        })}
-    </div>
-</section>
- {/* =====================================================
-            CATEGORIES FROM API
-        ====================================================== */}
-        {categories.length > 0 && (
-          <section className="rounded-lg bg-white p-4 shadow-sm md:p-6">
-            <div className="mb-5 flex items-center justify-between border-b border-gray-200 pb-3">
-              <h2 className="text-xl font-bold uppercase text-[#191c1d]">
-                Danh Mục Sản Phẩm
-              </h2>
-
-              <button className="text-sm font-semibold text-[#a30014] hover:underline">
-                Xem tất cả
-              </button>
+      {/* Cam kết */}
+      <section aria-label="Cam kết Bookstore.com" className="border-b border-outline-variant bg-surface-container-lowest dark:bg-surface-container-low">
+        <div className="mx-auto grid max-w-7xl grid-cols-2 gap-gutter-md px-page-margin py-gutter-lg md:grid-cols-5">
+          {trust.map(({ icon: Icon, text }, i) => (
+            <div key={text} className={`flex items-center justify-center gap-gutter-sm text-on-surface-variant ${i === 4 ? "col-span-2 md:col-span-1" : ""}`}>
+              <Icon size={18} className="text-primary" aria-hidden="true" />
+              <span className="font-label text-label-md">{text}</span>
             </div>
+          ))}
+        </div>
+      </section>
 
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-4 lg:grid-cols-6">
-              {categories.map((category) => (
-                <button
-                  key={category._id}
-                  className="
-                    group
-                    flex
-                    flex-col
-                    items-center
-                    gap-3
-                    rounded-lg
-                    border
-                    border-gray-200
-                    p-4
-                    transition
-                    hover:border-[#a30014]
-                    hover:shadow-md
-                  "
-                >
-                  <div className="h-20 w-20 overflow-hidden rounded-full bg-[#f2f4f5]">
-                    <img
-                      src={category.imageCategory}
-                      alt={category.nameCategory}
-                      className="
-                        h-full
-                        w-full
-                        object-cover
-                        transition
-                        duration-300
-                        group-hover:scale-110
-                      "
-                    />
+      <div className="mx-auto flex max-w-7xl flex-col gap-section px-page-margin py-section">
+        {/* Chủ đề */}
+        {categories.length > 0 && (
+          <section id="chu-de" aria-labelledby="topic-heading" className="flex scroll-mt-36 flex-col gap-gutter-xl">
+            <div className="flex flex-col items-center gap-gutter-xs text-center">
+              <span className="font-label text-label-md uppercase tracking-widest text-on-surface-variant">DANH MỤC TUYỂN CHỌN</span>
+              <h2 id="topic-heading" className="font-headline text-headline-lg-mobile text-on-surface md:text-headline-lg">Khám Phá Theo Chủ Đề</h2>
+              <p className="font-body text-body-md text-on-surface-variant">Tìm kiếm tri thức theo sở thích của bạn</p>
+            </div>
+            <div className="grid grid-cols-1 gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((c) => (
+                <Link key={c._id} to={`/category/${c._id}`}
+                  className="flex items-center justify-between gap-gutter-md rounded-card border border-outline-variant bg-surface-container-low p-gutter-xl transition-colors hover:border-primary dark:bg-surface-container">
+                  <div className="flex flex-col gap-gutter-xs">
+                    <h3 className="font-headline text-headline-md text-on-surface">{c.nameCategory}</h3>
+                    <span className="font-body text-body-sm text-on-surface-variant">{(counts[c._id] || 0).toLocaleString("vi-VN")} đầu sách</span>
                   </div>
-
-                  <span className="text-center text-sm font-semibold text-[#191c1d] group-hover:text-[#a30014]">
-                    {category.nameCategory}
+                  <span className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-card bg-surface-container-lowest text-primary dark:bg-surface-container-high">
+                    {c.imageCategory ? <img src={c.imageCategory} alt="" className="h-full w-full object-cover" /> : <BookOpen size={28} />}
                   </span>
-                </button>
+                </Link>
               ))}
             </div>
           </section>
         )}
 
-      {/* =====================================================
-    FLASH SALE
-====================================================== */}
-<FlashSale />
+        <FlashSale />
 
-        {/* =====================================================
-            NEW ARRIVALS
-        ====================================================== */}
-        <section className="rounded-lg bg-white p-4 shadow-sm md:p-6">
-          {/* Header */}
-          <div className="mb-5 flex items-center justify-between border-b border-gray-200 pb-3">
-            <h2
-              className="
-                text-2xl
-                font-bold
-                uppercase
-                text-[#191c1d]
-                md:text-3xl
-              "
-            >
-              Sản phẩm nổi bật
-            </h2>
-
-            <button
-              className="
-                flex
-                items-center
-                gap-1
-                text-sm
-                font-semibold
-                text-[#a30014]
-                hover:underline
-              "
-            >
-              Xem thêm
-              <ChevronRight size={18} />
-            </button>
-          </div>
-
-          {products.length > 0 ? (
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-              {products.slice(0, 10).map((item) => (
-                <div
-                  key={item._id}
-                  className="
-                    rounded-lg
-                    p-2
-                    transition
-                    hover:shadow-md
-                  "
-                >
-                  <ProductCard dataItem={item} />
-                </div>
+        {/* Nổi bật */}
+        <section id="noi-bat" aria-labelledby="featured-heading" className="flex scroll-mt-36 flex-col gap-gutter-xl">
+          <div className="flex flex-wrap items-end justify-between gap-gutter-md">
+            <div className="flex flex-col gap-gutter-xs">
+              <span className="font-label text-label-md uppercase tracking-widest text-on-surface-variant">SẢN PHẨM NỔI BẬT</span>
+              <h2 id="featured-heading" className="font-headline text-headline-lg-mobile uppercase text-on-surface md:text-headline-lg">Tác phẩm đáng đọc nhất tuần</h2>
+            </div>
+            <div role="tablist" aria-label="Lọc tác phẩm nổi bật" className="flex flex-wrap items-center gap-gutter-sm">
+              {tabs.map((t) => (
+                <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
+                  className={`rounded-full px-gutter-md py-gutter-xs font-label text-label-md transition-colors ${tab === t.id ? tabOn : tabOff}`}>
+                  {t.label}
+                </button>
               ))}
             </div>
+          </div>
+
+          {loading ? (
+            <div className="grid grid-cols-2 gap-gutter-md lg:grid-cols-5">
+              {Array.from({ length: 5 }).map((_, i) => <div key={i} className="h-80 animate-pulse rounded-ctl bg-surface-container" />)}
+            </div>
+          ) : featured.length > 0 ? (
+            <div className="grid grid-cols-2 items-stretch gap-gutter-md sm:grid-cols-3 lg:grid-cols-5">
+              {featured.map((item) => <BookCard key={item._id} dataItem={item} variant="featured" />)}
+            </div>
           ) : (
-            <p className="text-gray-500">No products found.</p>
+            <p className="py-gutter-2xl text-center font-body text-body-md text-on-surface-variant">Chưa có sách trong mục này.</p>
           )}
         </section>
 
-        
-        {/* =====================================================
-            WEEKLY BEST SELLER
-        ====================================================== */}
-        <WeeklyBestSeller/>
-         {/* =====================================================
-            FEEDBACK KHÁCH HÀNG
-        ====================================================== */}
+        <WeeklyBestSeller />
         <CustomerFeedback />
-        {/* =====================================================
-            BÀI VIẾT MỚI
-        ====================================================== */}
         <LatestBlogs />
-
-       
-
-        {/* =====================================================
-            PARTNERSHIP BANNER
-        ====================================================== */}
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }
-
 export default HomePage;

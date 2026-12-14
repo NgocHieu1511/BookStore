@@ -76,7 +76,7 @@ const soldPercent = Math.min((soldQuantity / 500) * 100, 100);
         "
       >
         <img
-          src={dataItem?.imagesProduct?.[1]}
+          src={dataItem?.imagesProduct?.[0]}
           alt={dataItem?.nameProduct || "Product"}
           className="
             h-full

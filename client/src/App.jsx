@@ -1,35 +1,23 @@
+import { useEffect } from "react";
 import "./App.css";
-
 import Header from "./components/Header";
-import Banner from "./components/Banner";
 import HomePage from "./components/HomePage";
 import Footer from "./components/Footer";
-// import {requestAuth} from "./config/userRequest";
-// import { useEffect } from "react";
+import { setThemeActive } from "./hooks/useTheme";
 
 function App() {
-  // useEffect(() => {
-  //   const fetchAuth = async () => {
-  //     try {
-  //       const res = await requestAuth();
-  //       console.log("Authentication successful:", res);
-  //     } catch (error) {
-  //       console.error("Authentication failed:", error);
-  //     }
-  //   };
-  //   fetchAuth();
-  // }, []);
+  // Bật dark mode (nếu người dùng đã chọn) chỉ khi đang ở trang Home
+  useEffect(() => {
+    setThemeActive(true);
+    return () => setThemeActive(false);
+  }, []);
 
   return (
-    <div >
-      <header>
-        <Header />
-      </header>
-      <Banner />
+    <div className="flex min-h-screen flex-col bg-surface font-body text-on-surface">
+      <Header />
       <HomePage />
       <Footer />
     </div>
   );
 }
-
 export default App;

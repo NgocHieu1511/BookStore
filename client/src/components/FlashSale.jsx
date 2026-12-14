@@ -1,58 +1,50 @@
 import { useCallback, useEffect, useState } from "react";
 import { Zap } from "lucide-react";
-import ProductCard from "./ProductCard";
+import BookCard from "./BookCard";
 import useCountdown from "../hooks/useCountdown";
 import { getFlashSale } from "../config/flashSaleRequest";
 
 const pad = (n) => String(n).padStart(2, "0");
+const isToday = (d) => { const a = new Date(d), b = new Date(); return a.toDateString() === b.toDateString(); };
 
 function Timer({ endAt, onEnd }) {
   const { left, h, m, s } = useCountdown(endAt);
-  useEffect(() => { if (left === 0) onEnd(); }, [left, onEnd]);   // hết giờ -> tải lại
+  useEffect(() => { if (left === 0) onEnd(); }, [left, onEnd]);
   return (
-    <div className="flex items-center gap-1">
-      <span className="mr-2 text-sm font-semibold">Kết thúc trong</span>
-      {[pad(h), pad(m), pad(s)].map((v, i) => (
-        <span key={i} className="flex items-center gap-1">
-          <span className="rounded bg-[#2e3132] px-2 py-1 text-sm font-bold text-white">{v}</span>
-          {i < 2 && <b>:</b>}
-        </span>
-      ))}
+    <div role="timer" className="flex items-center gap-gutter-xs rounded-chip bg-primary-container px-gutter-md py-gutter-xs font-num text-mono-md tabular-nums text-on-primary dark:bg-surface-container-lowest dark:text-on-surface">
+      <span>{pad(h)} giờ</span><span aria-hidden="true">:</span><span>{pad(m)} phút</span><span aria-hidden="true">:</span><span>{pad(s)} giây</span>
     </div>
   );
 }
 
 export default function FlashSale() {
   const [products, setProducts] = useState([]);
-
   const load = useCallback(async () => {
-    try {
-      const res = await getFlashSale();
-      setProducts(res.metadata || []);
-    } catch (e) {
-      console.error("Flash sale:", e);
-    }
+    try { const res = await getFlashSale(); setProducts(res.metadata || []); }
+    catch (e) { console.error("Flash sale:", e); }
   }, []);
-
   useEffect(() => { load(); }, [load]);
 
-  if (products.length === 0) return null;   // không có flash sale thì ẩn cả khối
-
-  const endAt = products[0].dateEnd;        // server đã sort theo dateEnd tăng dần
+  if (products.length === 0) return null;
+  const endAt = products[0].dateEnd;
 
   return (
-    <section className="overflow-hidden rounded-lg bg-[#FCDCDC] shadow-sm">
-      <div className="flex items-center gap-3 border-b border-[#e4bdba] p-4 md:p-5">
-        <h2 className="flex items-center gap-2 text-2xl font-black italic text-[#a30014] md:text-3xl">
-          <Zap size={30} fill="currentColor" /> FLASH SALE
-        </h2>
+    <section id="flash-sale" aria-labelledby="flash-heading"
+      className="flex scroll-mt-36 flex-col gap-gutter-xl rounded-panel border border-primary-container bg-primary p-gutter-lg dark:border-outline-variant dark:bg-surface-container-high md:p-gutter-2xl">
+      <div className="flex flex-wrap items-center justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-md uppercase tracking-widest text-on-primary-container dark:text-secondary">SĂN DEAL GIỜ VÀNG</span>
+          <div className="flex items-center gap-gutter-sm">
+            <Zap size={26} fill="currentColor" strokeWidth={1.5} className="text-secondary-container dark:text-secondary" />
+            <h2 id="flash-heading" className="font-headline text-headline-lg-mobile uppercase text-on-primary dark:text-on-surface md:text-headline-lg">
+              {isToday(endAt) ? "Chỉ trong hôm nay" : "Ưu đãi có hạn"}
+            </h2>
+          </div>
+        </div>
         <Timer key={endAt} endAt={endAt} onEnd={load} />
       </div>
-
-      <div className="grid grid-cols-2 gap-4 p-4 md:grid-cols-5">
-        {products.map((item) => (
-          <ProductCard key={item._id} dataItem={item} />
-        ))}
+      <div className="grid grid-cols-2 items-stretch gap-gutter-md md:grid-cols-3 lg:grid-cols-5">
+        {products.slice(0, 10).map((item) => <BookCard key={item._id} dataItem={item} variant="deal" />)}
       </div>
     </section>
   );

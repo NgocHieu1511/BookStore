@@ -1,423 +1,267 @@
-import SlickSlider from "react-slick";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import mainBanner1 from "../assets/img/mainBanner1.png";
-import mainBanner2 from "../assets/img/mainBanner2.png";
-import mainBanner3 from "../assets/img/mainBanner3.png";
-import extraBanner1 from "../assets/img/extraBanner1.png";
-import extraBanner2 from "../assets/img/extraBanner2.png";
 
-const Slider = SlickSlider.default ?? SlickSlider;
+import { Link } from "react-router-dom";
+import {
+  ArrowRight,
+  Bookmark,
+  RefreshCw,
+  Star,
+} from "lucide-react";
 
-// ========================================
-// Previous Arrow
-// ========================================
-function PrevArrow({ onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      aria-label="Previous slide"
-      className="
-        absolute
-        left-4
-        top-1/2
-        -translate-y-1/2
-        z-20
+const chip =
+  "inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-sm text-on-surface-variant dark:bg-surface-container";
 
-        w-10
-        h-10
+// Vị trí 3 cuốn sách
+const bookPositions = [
+  {
+    className:
+      "absolute left-[9%] top-[36%] z-10 w-[29%] -rotate-[7deg] sm:left-[13%] sm:top-[35%] sm:w-[27%]",
+  },
+  {
+    className:
+      "absolute left-1/2 top-[28%] z-20 w-[31%] -translate-x-1/2 sm:top-[27%] sm:w-[29%]",
+  },
+  {
+    className:
+      "absolute right-[7%] top-[36%] z-10 w-[29%] rotate-[7deg] sm:right-[10%] sm:top-[35%] sm:w-[27%]",
+  },
+];
 
-        flex
-        items-center
-        justify-center
-
-        rounded-full
-
-        bg-white/85
-        text-gray-800
-
-        shadow-md
-
-        transition-all
-        duration-200
-
-        hover:bg-white
-        hover:scale-105
-
-        active:scale-95
-      "
-    >
-      <ChevronLeft size={22} strokeWidth={2} />
-    </button>
-  );
-}
-
-// ========================================
-// Next Arrow
-// ========================================
-function NextArrow({ onClick }) {
-  return (
-    <button
-      onClick={onClick}
-      aria-label="Next slide"
-      className="
-        absolute
-        right-4
-        top-1/2
-        -translate-y-1/2
-        z-20
-
-        w-10
-        h-10
-
-        flex
-        items-center
-        justify-center
-
-        rounded-full
-
-        bg-white/85
-        text-gray-800
-
-        shadow-md
-
-        transition-all
-        duration-200
-
-        hover:bg-white
-        hover:scale-105
-
-        active:scale-95
-      "
-    >
-      <ChevronRight size={22} strokeWidth={2} />
-    </button>
-  );
-}
-
-// ========================================
-// Banner
-// ========================================
-function Banner() {
-  // ========================================
-  // ẢNH SAU NÀY BẠN CHỈ CẦN THAY URL
-  // ========================================
-  const slides = [
-    {
-      image: mainBanner1,
-      alt: "Banner 1",
-    },
-    {
-      image: mainBanner2,
-      alt: "Banner 2",
-    },
-    {
-      image: mainBanner3,
-      alt: "Banner 3",
-    },
-  ];
-
-  // ========================================
-  // Banner phụ bên phải
-  // ========================================
-  const subBanners = [
-    {
-      image: extraBanner1,
-      alt: "Banner phụ 1",
-    },
-    {
-      image: extraBanner2,
-      alt: "Banner phụ 2",
-    },
-  ];
-
-  const settings = {
-    dots: true,
-
-    infinite: true,
-
-    speed: 500,
-
-    slidesToShow: 1,
-
-    slidesToScroll: 1,
-
-    autoplay: true,
-
-    autoplaySpeed: 4000,
-
-    pauseOnHover: true,
-
-    arrows: true,
-
-    prevArrow: <PrevArrow />,
-
-    nextArrow: <NextArrow />,
-
-    appendDots: (dots) => (
-      <div
-        className="
-          absolute
-          bottom-4
-          left-0
-          right-0
-          z-20
-        "
-      >
-        <ul
-          className="
-            flex
-            justify-center
-            items-center
-            gap-2
-            m-0
-            p-0
-          "
-        >
-          {dots}
-        </ul>
-      </div>
-    ),
-
-    customPaging: () => (
-      <button
-        className="
-          w-[10px]
-          h-[10px]
-
-          rounded-full
-
-          bg-white/70
-
-          transition-all
-          duration-200
-
-          [&.slick-active]:bg-[#c92127]
-          [&.slick-active]:scale-110
-        "
-      />
-    ),
-  };
+function Banner({ covers = [], feedbackSummary = {} }) {
+  // Lọc sách có ID và ảnh hợp lệ
+  const heroBooks = Array.isArray(covers)
+    ? covers
+        .filter(
+          (book) =>
+            book &&
+            book._id &&
+            Array.isArray(book.imagesProduct) &&
+            book.imagesProduct.some(Boolean)
+        )
+        .slice(0, 3)
+    : [];
+  const averageRating = Number(feedbackSummary.averageRating || 0);
+  const totalReviews = Number(feedbackSummary.totalReviews || 0);
+  const recentUsers = Array.isArray(feedbackSummary.recentUsers)
+    ? feedbackSummary.recentUsers.slice(0, 3)
+    : [];
+  const formattedReviewCount =
+    totalReviews >= 1000
+      ? `${(totalReviews / 1000).toFixed(totalReviews >= 10000 ? 1 : 1).replace(".0", "")}k+`
+      : String(totalReviews);
+  const initialsOf = (user) =>
+    (user?.fullName || "Khách")
+      .trim()
+      .split(/\s+/)
+      .slice(-2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase();
 
   return (
-    <section className="w-full">
-      <div
-        className="
-          w-full
-          max-w-[1230px]
-          mx-auto
+    <section className="overflow-hidden border-b border-outline-variant bg-gradient-to-br from-[#f8f0e3] via-[#fffaf2] to-[#f1e7d8] dark:from-surface dark:via-surface-container-low dark:to-surface">
 
-          px-3
-          md:px-0
-        "
-      >
-        {/* ========================================
-            HERO GRID
-        ======================================== */}
-        <div
-          className="
-            grid
-            grid-cols-1
-            md:grid-cols-12
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-page-margin py-12 lg:grid-cols-12 lg:gap-12 lg:py-20">
 
-            gap-4
-          "
-        >
-          {/* ========================================
-              MAIN BANNER
-          ======================================== */}
-          <section
-            className="
-              md:col-span-8
+        {/* LEFT CONTENT */}
+        <div className="flex flex-col gap-6 lg:col-span-5">
 
-              relative
+          <span className="flex items-center gap-2 font-label text-label-md uppercase tracking-[0.2em] text-primary">
+            <span className="h-2 w-2 rounded-full bg-primary" />
+            EDITORIAL FEATURE SHOWCASE
+          </span>
 
-              h-[300px]
-              md:h-[400px]
+          <h1 className="text-balance font-display text-display-lg-mobile uppercase leading-tight text-on-surface md:text-display-lg">
+            Khám phá thế giới
+            <span className="block text-primary">
+              tri thức mới
+            </span>
+          </h1>
 
-              overflow-hidden
+          <div className="flex flex-col gap-3">
+            <p className="font-title text-title-lg text-on-surface">
+              Sách mới đổ bộ - Ưu đãi tới 35% cho mùa đọc mới
+            </p>
 
-              rounded-xl
+            <p className="max-w-xl font-body text-body-lg leading-relaxed text-on-surface-variant">
+              Những tựa sách tuyển chọn tinh hoa giúp định hình
+              tư duy, nuôi dưỡng cảm xúc và mở ra chân trời
+              sáng tạo mỗi ngày.
+            </p>
+          </div>
 
-              bg-white
+          {/* CTA */}
+          <div className="flex flex-wrap items-center gap-3">
 
-              shadow-sm
-            "
-          >
-            <Slider {...settings}>
-              {slides.map((slide, index) => (
-                <div key={index}>
-                  <div
-                    className="
-                      relative
+            <Link
+              to={{ pathname: "/", hash: "#noi-bat" }}
+              className="inline-flex items-center justify-center gap-3 rounded-full bg-primary px-7 py-3.5 font-label text-label-lg text-on-primary shadow-lg transition hover:-translate-y-1 hover:shadow-xl"
+            >
+              Khám phá bộ sưu tập
+              <ArrowRight size={19} />
+            </Link>
 
-                      w-full
-                      h-[300px]
-                      md:h-[400px]
+            <Link
+              to={{ pathname: "/", hash: "#bestsellers" }}
+              className="inline-flex items-center justify-center rounded-full border border-outline-variant bg-surface-container-lowest px-6 py-3.5 font-label text-label-lg text-on-surface transition hover:border-primary hover:text-primary dark:bg-surface-container"
+            >
+              Top 5 bán chạy
+            </Link>
 
-                      overflow-hidden
+          </div>
 
-                      bg-gray-100
-                    "
-                  >
-                    {slide.image ? (
-                      <img
-                        src={slide.image}
-                        alt={slide.alt}
-                        className="
-                          w-full
-                          h-full
+          {/* PERKS */}
+          <div className="flex flex-wrap gap-3 pt-2">
 
-                          object-cover
-                        "
-                      />
-                    ) : (
-                      /* ====================================
-                         PLACEHOLDER KHI CHƯA CÓ ẢNH
-                      ==================================== */
-                      <div
-                        className="
-                          w-full
-                          h-full
+            <span className={chip}>
+              <Bookmark size={15} className="text-primary" />
+              Tặng Bookmark
+            </span>
 
-                          flex
-                          items-center
-                          justify-center
+            <span className={chip}>
+              <RefreshCw size={15} className="text-primary" />
+              Đổi trả 15 ngày
+            </span>
 
-                          bg-gradient-to-r
-                          from-gray-100
-                          to-gray-200
-                        "
-                      >
-                        <div className="text-center">
-                          <div
-                            className="
-                              text-[#c92127]
-                              text-[28px]
-                              md:text-[40px]
-                              font-black
-                              italic
-                            "
-                          >
-                            BOOKSTORE.COM
-                          </div>
-
-                          <p
-                            className="
-                              mt-2
-                              text-gray-500
-                              text-sm
-                              md:text-base
-                            "
-                          >
-                            Banner chính
-                          </p>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </Slider>
-          </section>
-
-          {/* ========================================
-              SUB BANNERS
-          ======================================== */}
-          <section
-            className="
-              md:col-span-4
-
-              flex
-              flex-col
-
-              gap-4
-            "
-          >
-            {subBanners.map((banner, index) => (
-              <a
-                href="#"
-                key={index}
-                className="
-                  block
-
-                  w-full
-
-                  h-[142px]
-                  md:h-[192px]
-
-                  overflow-hidden
-
-                  rounded-xl
-
-                  bg-white
-
-                  shadow-sm
-
-                  transition-all
-                  duration-300
-
-                  hover:shadow-md
-                  hover:-translate-y-[1px]
-                "
-              >
-                {banner.image ? (
-                  <img
-                    src={banner.image}
-                    alt={banner.alt}
-                    className="
-                      w-full
-                      h-full
-
-                      object-cover
-
-                      transition-transform
-                      duration-500
-
-                      hover:scale-[1.02]
-                    "
-                  />
-                ) : (
-                  <div
-                    className="
-                      w-full
-                      h-full
-
-                      flex
-                      items-center
-                      justify-center
-
-                      bg-gray-100
-                    "
-                  >
-                    <div className="text-center">
-                      <div
-                        className="
-                          text-[#c92127]
-                          text-[20px]
-                          md:text-[26px]
-                          font-black
-                          italic
-                        "
-                      >
-                        BOOKSTORE.COM
-                      </div>
-
-                      <p
-                        className="
-                          mt-1
-                          text-gray-500
-                          text-xs
-                        "
-                      >
-                        Banner phụ {index + 1}
-                      </p>
-                    </div>
-                  </div>
-                )}
-              </a>
-            ))}
-          </section>
+          </div>
         </div>
+
+        {/* RIGHT VISUAL */}
+        <div className="relative lg:col-span-7">
+
+          {/* STAGE */}
+          <div className="relative isolate min-h-[410px] overflow-visible rounded-[32px] border border-white/80 bg-white/90 shadow-[0_25px_70px_rgba(85,60,35,0.14)] sm:min-h-[480px] lg:min-h-[510px]">
+
+            {/* BACKGROUND DECORATION */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[32px]">
+
+              {/* Light glow */}
+              <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(245,205,145,0.25),transparent_65%)]" />
+
+              {/* Bookshelf lines */}
+              <div className="absolute left-[11%] top-[15%] h-[35%] w-[28%] border-l-2 border-t-2 border-[#d7c6ad]/30">
+                <div className="absolute left-0 top-1/2 h-px w-full bg-[#d7c6ad]/40" />
+              </div>
+
+              {/* Decorative circles */}
+              <div className="absolute right-[12%] top-[10%] h-32 w-32 rounded-full border-2 border-[#d7c6ad]/30 sm:h-40 sm:w-40" />
+
+              <div className="absolute right-[15%] top-[14%] h-24 w-24 rounded-full border-2 border-[#d7c6ad]/30 sm:h-32 sm:w-32" />
+
+              {/* Bottom shadow */}
+              <div className="absolute bottom-[17%] left-[12%] right-[12%] h-8 rounded-full bg-black/10 blur-2xl" />
+
+            </div>
+
+            {/* RATING FLOATING CARD */}
+            <div className="absolute left-3 top-5 z-40 flex items-center gap-2 rounded-[20px] border border-[#ddd3c6] bg-[#fffdf9]/95 px-3 py-3 shadow-lg backdrop-blur-md sm:left-6 sm:top-6 sm:gap-3 sm:px-5">
+
+              <div className="flex -space-x-2">
+                {recentUsers.map((user, index) => (
+                  user.avatar ? (
+                    <img
+                      key={user._id || index}
+                      src={user.avatar}
+                      alt={user.fullName || "Người đánh giá"}
+                      className="h-8 w-8 rounded-full border-2 border-white object-cover"
+                    />
+                  ) : (
+                    <span
+                      key={user._id || index}
+                      className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-[#315d48] text-xs font-bold text-white"
+                    >
+                      {initialsOf(user)}
+                    </span>
+                  )
+                ))}
+              </div>
+
+              <div>
+                <div className="flex items-center gap-1 whitespace-nowrap text-xs font-bold text-[#30251f] sm:text-sm">
+                  {averageRating.toFixed(1)}/5
+                  <Star
+                    size={13}
+                    fill="#d99b37"
+                    stroke="#d99b37"
+                  />
+                  ({formattedReviewCount} đánh giá)
+                </div>
+
+                <p className="text-[10px] text-[#92877c] sm:text-xs">
+                  Cộng đồng yêu sách tin chọn
+                </p>
+              </div>
+
+            </div>
+
+            {/* THREE BOOKS */}
+            <div className="absolute inset-0 z-10">
+
+              {heroBooks.map((book, index) => {
+                const position = bookPositions[index];
+
+                const image =
+                  book.imagesProduct?.[1] ||
+                  book.imagesProduct?.[0];
+
+                if (!position || !image) return null;
+
+                return (
+                  <Link
+                    key={book._id}
+                    to={`/product/${book._id}`}
+                    aria-label={`Xem sách ${book.nameProduct}`}
+                    className={`
+                      ${position.className}
+                      block aspect-[3/4]
+                      overflow-hidden
+                      rounded-[3px]
+                      bg-white
+                      shadow-[0_20px_30px_rgba(0,0,0,0.25)]
+                      transition-all duration-500
+                      hover:z-30
+                      hover:-translate-y-3
+                      hover:rotate-0
+                      hover:scale-105
+                    `}
+                  >
+                    <img
+                      src={image}
+                      alt={book.nameProduct || "Sách nổi bật"}
+                      loading="lazy"
+                      className="h-full w-full object-cover"
+                    />
+                  </Link>
+                );
+              })}
+
+            </div>
+
+            {/* PROMOTION FLOATING CARD */}
+            <div className="absolute -bottom-5 right-3 z-40 flex items-center gap-3 rounded-[22px] border border-[#ded8d0] bg-white px-4 py-3 shadow-[0_15px_35px_rgba(0,0,0,0.12)] sm:right-6 sm:px-5">
+
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ff623d] text-2xl font-bold text-white shadow-sm">
+                S
+              </span>
+
+              <div>
+                <p className="font-label text-xs font-bold uppercase tracking-wide text-[#ff5035] sm:text-sm">
+                  Ưu đãi đặc biệt
+                </p>
+
+                <p className="whitespace-nowrap text-sm text-[#30251f] sm:text-base">
+                  Giảm ngay{" "}
+                  <strong className="font-extrabold">
+                    50k
+                  </strong>{" "}
+                  qua ShopeePay
+                </p>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
       </div>
     </section>
   );

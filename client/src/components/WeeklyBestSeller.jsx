@@ -1,188 +1,106 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { ShoppingCart, Trophy } from "lucide-react";
-import { message } from "antd";
 import { getBestSeller } from "../config/productRequest";
 import { listCategory } from "../config/categoryRequest";
-import { requestAddToCart } from "../config/cartRequest";
-import { useStore } from "../hooks/useStore";
+import { getEffectiveDiscount } from "../utils/price";
+import useAddToCart from "../hooks/useAddToCart";
 
-const rankColors = [
-  "bg-[#f59e0b] text-white",
-  "bg-[#94a3b8] text-white",
-  "bg-[#d97706] text-white",
-  "bg-gray-200 text-gray-700",
-  "bg-gray-200 text-gray-700",
+const money = (n) => `${Number(n || 0).toLocaleString("vi-VN")} ₫`;
+const badge = [
+  "bg-secondary text-on-secondary",
+  "bg-inverse-surface text-inverse-on-surface",
+  "bg-tertiary text-on-tertiary",
+  "bg-surface-container-highest text-on-surface",
+  "bg-surface-container-highest text-on-surface",
 ];
 
-const formatPrice = (price) => new Intl.NumberFormat("vi-VN").format(price) + " đ";
-
 function WeeklyBestSeller() {
-  const navigate = useNavigate();
-  const { dataUser, getCart } = useStore();
-
+  const addToCart = useAddToCart();
   const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState("");   // "" = Tất cả
+  const [selected, setSelected] = useState("");
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Danh mục cho bộ lọc
   useEffect(() => {
     (async () => {
-      try {
-        const res = await listCategory();
-        setCategories(res.metadata || []);
-      } catch (e) {
-        console.error("Lỗi lấy danh mục:", e);
-      }
+      try { const r = await listCategory(); setCategories(r.metadata || []); } catch (e) { console.error(e); }
     })();
   }, []);
 
-  // Sách bán chạy, tải lại mỗi khi đổi danh mục
   useEffect(() => {
     let ignore = false;
     (async () => {
-      try {
-        const res = await getBestSeller(selectedCategory);
-        if (!ignore) setProducts(res.metadata || []);
-      } catch (e) {
-        console.error("Lỗi lấy sách bán chạy:", e);
-        if (!ignore) setProducts([]);
-      } finally {
-        if (!ignore) setLoading(false);
-      }
+      try { const r = await getBestSeller(selected); if (!ignore) setProducts(r.metadata || []); }
+      catch (e) { console.error(e); if (!ignore) setProducts([]); }
+      finally { if (!ignore) setLoading(false); }
     })();
     return () => { ignore = true; };
-  }, [selectedCategory]);
-
-  const handleAddToCart = async (product) => {
-    if (!dataUser?._id) {
-      navigate("/login");
-      return;
-    }
-    try {
-      const res = await requestAddToCart({ productId: product._id, quantity: 1 });
-      await getCart();
-      message.success(res.message);
-    } catch (e) {
-      message.error(e?.response?.data?.message || "Thêm thất bại");
-    }
-  };
-
-  // Thanh "đã bán" tính theo sách bán nhiều nhất (đứng đầu bảng)
-  const maxSold = Math.max(...products.map((p) => p.sold || 0), 1);
+  }, [selected]);
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg bg-white p-4 shadow-sm md:p-6">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-3 border-b border-gray-200 pb-3 md:flex-row md:items-center">
-        <div className="flex items-center gap-2">
-          <Trophy className="text-[#c92127]" size={28} />
-          <h2 className="text-lg font-bold uppercase text-gray-900">
-            Bảng xếp hạng bán chạy nhất tuần
-          </h2>
+    <section id="ban-chay" aria-labelledby="bestseller-heading" className="flex scroll-mt-36 flex-col gap-gutter-xl">
+      <div className="flex flex-wrap items-end justify-between gap-gutter-md">
+        <div className="flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-md uppercase tracking-widest text-on-surface-variant">BẢNG XẾP HẠNG BÁN CHẠY</span>
+          <div className="flex items-center gap-gutter-sm">
+            <Trophy size={26} className="text-secondary" />
+            <h2 id="bestseller-heading" className="font-headline text-headline-lg-mobile uppercase text-on-surface md:text-headline-lg">Top 5 sách bán chạy nhất</h2>
+          </div>
         </div>
-
-        {/* Bộ lọc danh mục */}
-        <div className="flex flex-wrap gap-2">
+        <div role="tablist" className="flex flex-wrap items-center gap-gutter-sm">
           {[{ _id: "", nameCategory: "Tất cả" }, ...categories].map((c) => (
-            <button
-              key={c._id || "all"}
-              onClick={() => setSelectedCategory(c._id)}
-              className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                selectedCategory === c._id
-                  ? "bg-[#c92127] text-white"
-                  : "bg-gray-100 text-gray-700 hover:text-[#c92127]"
-              }`}
-            >
+            <button key={c._id || "all"} role="tab" aria-selected={selected === c._id} onClick={() => setSelected(c._id)}
+              className={`rounded-full px-gutter-md py-gutter-xs font-label text-label-md transition-colors ${
+                selected === c._id ? "bg-primary text-on-primary"
+                : "border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary dark:bg-surface-container"}`}>
               {c.nameCategory}
             </button>
           ))}
         </div>
       </div>
 
-      {/* Xếp hạng */}
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
-        {products.map((product, index) => {
-          const discount = product.discountProduct || 0;
-          const original = Number(product.priceProduct || 0);
+      <div className="grid grid-cols-2 items-stretch gap-gutter-md md:grid-cols-3 lg:grid-cols-5">
+        {products.map((p, i) => {
+          const discount = getEffectiveDiscount(p);
+          const original = Number(p.priceProduct || 0);
           const price = discount > 0 ? Math.round(original * (1 - discount / 100)) : original;
-          const sold = product.sold || 0;
-
+          const cover = p.imagesProduct?.[0] || p.imagesProduct?.[0];
+          const out = p.stockProduct <= 0;
           return (
-            <div
-              key={product._id}
-              className="group relative flex flex-col gap-2 rounded-lg border border-transparent bg-gray-50 p-3 transition-all hover:border-red-200 hover:bg-white hover:shadow-md"
-            >
-              <div
-                className={`absolute left-2 top-2 z-10 flex h-8 w-8 items-center justify-center rounded-full text-sm font-black shadow-md ${
-                  rankColors[index] || rankColors[4]
-                }`}
-              >
-                {index + 1}
-              </div>
-
-              {discount > 0 && (
-                <span className="absolute right-2 top-2 z-10 rounded-full bg-[#c92127] px-2 py-0.5 text-xs font-bold text-white">
-                  -{discount}%
-                </span>
-              )}
-
-              <Link to={`/product/${product._id}`} className="flex flex-col gap-2">
-                <div className="flex aspect-[3/4] w-full items-center justify-center overflow-hidden rounded bg-gray-100">
-                  {product.imagesProduct?.[1] || product.imagesProduct?.[0] ? (
-                    <img
-                      src={product.imagesProduct[1] || product.imagesProduct[0]}
-                      alt={product.nameProduct}
-                      className="h-full w-full object-cover transition-transform group-hover:scale-105"
-                    />
-                  ) : (
-                    <span className="text-5xl text-gray-300">📚</span>
-                  )}
+            <article key={p._id} className="flex h-full flex-col justify-between gap-gutter-md rounded-ctl border border-outline-variant bg-surface-container-lowest p-gutter-md dark:bg-surface-container">
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="flex items-center justify-between">
+                  <span className={`font-display text-headline-md tabular-nums ${i === 0 ? "text-secondary" : "text-on-surface-variant"}`}>{String(i + 1).padStart(2, "0")}</span>
+                  <span className={`rounded-chip px-gutter-sm py-gutter-xs font-num text-label-md tabular-nums ${badge[i] || badge[4]}`}>TOP {i + 1}</span>
                 </div>
-
-                <h3 className="mt-1 line-clamp-2 h-10 text-sm font-semibold text-gray-800">
-                  {product.nameProduct}
-                </h3>
-              </Link>
-
-              <div className="flex flex-col">
-                <span className="text-base font-bold text-[#c92127]">{formatPrice(price)}</span>
-                {discount > 0 && (
-                  <span className="text-xs text-gray-500 line-through">{formatPrice(original)}</span>
-                )}
+                <Link to={`/product/${p._id}`} className="block aspect-[3/4] overflow-hidden rounded-chip bg-surface-container-low dark:bg-surface-container-high">
+                  {cover ? <img src={cover} alt={p.nameProduct} loading="lazy" className="h-full w-full object-cover" /> : <div className="flex h-full items-center justify-center text-5xl text-outline-variant">📚</div>}
+                </Link>
+                <div className="flex flex-col gap-gutter-xs">
+                  <h3 className="line-clamp-2 min-h-10 font-title text-title-sm text-on-surface"><Link to={`/product/${p._id}`} className="hover:text-primary">{p.nameProduct}</Link></h3>
+                  <span className="line-clamp-1 min-h-[18px] font-body text-body-sm text-on-surface-variant">{p.metadata?.author || "\u00A0"}</span>
+                </div>
               </div>
-
-              <div className="relative mt-1 flex h-3.5 w-full items-center overflow-hidden rounded-full bg-[#FFD6D6]">
-                <div
-                  className="h-full rounded-full bg-[#c92127]"
-                  style={{ width: `${Math.min((sold / maxSold) * 100, 100)}%` }}
-                />
-                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-bold text-white">
-                  Đã bán {sold.toLocaleString("vi-VN")}
-                </span>
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="flex flex-wrap items-baseline gap-x-gutter-sm">
+                  <span className="font-num text-mono-md tabular-nums text-primary">{money(price)}</span>
+                  {discount > 0 && <span className="font-body text-body-sm tabular-nums text-on-surface-variant line-through">{money(original)}</span>}
+                </div>
+                <span className="font-body text-body-sm tabular-nums text-on-surface-variant">Đã bán {(p.sold || 0).toLocaleString("vi-VN")}</span>
+                <button type="button" disabled={out} onClick={() => addToCart(p)}
+                  className="inline-flex w-full items-center justify-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-low py-gutter-xs font-label text-label-md text-on-surface transition-colors hover:border-primary hover:bg-primary hover:text-on-primary disabled:cursor-not-allowed disabled:opacity-50 dark:bg-surface-container-high">
+                  <ShoppingCart size={14} />{out ? "Hết hàng" : "Thêm vào giỏ"}
+                </button>
               </div>
-
-              <button
-                onClick={() => handleAddToCart(product)}
-                disabled={product.stockProduct <= 0}
-                className="mt-2 flex w-full items-center justify-center gap-1 rounded border border-[#c92127] py-1.5 text-xs font-bold text-[#c92127] transition-colors hover:bg-[#c92127] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                <ShoppingCart size={14} />
-                {product.stockProduct <= 0 ? "Hết hàng" : "Thêm vào giỏ"}
-              </button>
-            </div>
+            </article>
           );
         })}
-
         {!loading && products.length === 0 && (
-          <div className="col-span-full py-10 text-center text-gray-500">
-            Chưa có sản phẩm trong danh mục này.
-          </div>
+          <div className="col-span-full py-gutter-2xl text-center font-body text-body-md text-on-surface-variant">Chưa có sản phẩm trong danh mục này.</div>
         )}
       </div>
     </section>
   );
 }
-
 export default WeeklyBestSeller;

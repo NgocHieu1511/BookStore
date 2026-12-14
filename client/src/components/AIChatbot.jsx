@@ -98,7 +98,7 @@ export default function AIChatbot() {
               onKeyDown={(e) => e.key === "Enter" && handleSend()}
               placeholder="Hỏi về sách, giá, gợi ý..."
               maxLength={500}
-              className="flex-1 rounded-full border border-gray-300 px-4 py-2 text-sm outline-none focus:border-red-500"
+              className="flex-1 rounded-full border border-gray-300 bg-white px-4 py-2 text-sm text-gray-900 placeholder:text-gray-400 outline-none [color-scheme:light] focus:border-red-500"
             />
             <button
               type="button"

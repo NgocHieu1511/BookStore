@@ -22,7 +22,9 @@ import {
 import TimeAgo from '../../../../utils/TimeAgo.jsx';
 
 function Blog() {
+    // 0: Danh sách, 1: Thêm, 2: Sửa
     const [type, setType] = useState(0);
+
     const [dataBlog, setDataBlog] = useState([]);
     const [loading, setLoading] = useState(false);
     const [editingBlog, setEditingBlog] = useState(null);
@@ -34,7 +36,11 @@ function Blog() {
 
             const res = await requestGetBlogs();
 
-            setDataBlog(Array.isArray(res) ? res : res?.data || res?.metadata || []);
+            setDataBlog(
+                Array.isArray(res)
+                    ? res
+                    : res?.data || res?.metadata || []
+            );
         } catch (error) {
             toast.error(
                 error?.response?.data?.message ||
@@ -45,9 +51,24 @@ function Blog() {
         }
     };
 
+    // Tự động lấy dữ liệu khi quay về danh sách
     useEffect(() => {
-    if (type === 0) fetchData();
-}, [type]);
+        if (type === 0) {
+            fetchData();
+        }
+    }, [type]);
+
+    // Mở form thêm bài viết
+    const handleAddBlog = () => {
+        setEditingBlog(null);
+        setType(1);
+    };
+
+    // Quay lại danh sách
+    const handleBack = () => {
+        setEditingBlog(null);
+        setType(0);
+    };
 
     // Xóa bài viết
     const handleDeleteBlog = async (idBlog) => {
@@ -60,7 +81,9 @@ function Blog() {
         try {
             const res = await requestDeleteBlog(idBlog);
 
-            toast.success(res.message || 'Xóa bài viết thành công!');
+            toast.success(
+                res.message || 'Xóa bài viết thành công!'
+            );
 
             await fetchData();
         } catch (error) {
@@ -70,20 +93,26 @@ function Blog() {
             );
         }
     };
-    const handleEditBlog = (blog) => {
-    setEditingBlog(blog);
-    setType(2); // 0: danh sách, 1: thêm, 2: sửa
-};
 
-const handleEditSuccess = () => {
-    setEditingBlog(null);
-    setType(0); // quay lại danh sách (danh sách sẽ tự tải lại ở bước 5.4)
-};
+    // Mở form sửa bài viết
+    const handleEditBlog = (blog) => {
+        setEditingBlog(blog);
+        setType(2);
+    };
+
+    // Thêm hoặc sửa thành công
+    const handleSuccess = () => {
+        setEditingBlog(null);
+        setType(0);
+    };
 
     return (
         <div className="min-h-screen bg-gray-50 p-4 md:p-6">
 
-            <ToastContainer position="top-right" autoClose={3000} />
+            <ToastContainer
+                position="top-right"
+                autoClose={3000}
+            />
 
             <div className="mx-auto max-w-7xl">
 
@@ -102,7 +131,7 @@ const handleEditSuccess = () => {
 
                     <Button
                         variant="contained"
-                        onClick={() => setType(type === 0 ? 1 : 0)}
+                        onClick={type === 0 ? handleAddBlog : handleBack}
                         sx={{
                             backgroundColor: '#c92127',
                             padding: '10px 20px',
@@ -121,9 +150,9 @@ const handleEditSuccess = () => {
                 {/* CONTENT */}
                 {type === 0 ? (
 
+                    /* DANH SÁCH BÀI VIẾT */
                     <div className="overflow-hidden rounded-xl bg-white shadow-sm">
 
-                        {/* TABLE HEADER */}
                         <div className="border-b border-gray-100 px-5 py-4">
                             <h2 className="text-lg font-semibold text-gray-800">
                                 Danh sách bài viết
@@ -134,7 +163,6 @@ const handleEditSuccess = () => {
                             </p>
                         </div>
 
-                        {/* TABLE */}
                         <TableContainer
                             component={Paper}
                             elevation={0}
@@ -213,7 +241,7 @@ const handleEditSuccess = () => {
                                                 }}
                                             >
 
-                                                {/* NAME */}
+                                                {/* TÊN BÀI VIẾT */}
                                                 <TableCell
                                                     component="th"
                                                     scope="row"
@@ -223,7 +251,7 @@ const handleEditSuccess = () => {
                                                     </span>
                                                 </TableCell>
 
-                                                {/* IMAGE */}
+                                                {/* ẢNH */}
                                                 <TableCell align="center">
                                                     <img
                                                         className="mx-auto h-20 w-20 rounded-lg border border-gray-100 object-cover"
@@ -236,7 +264,7 @@ const handleEditSuccess = () => {
                                                     />
                                                 </TableCell>
 
-                                                {/* CREATED AT */}
+                                                {/* NGÀY ĐĂNG */}
                                                 <TableCell align="center">
                                                     <span className="text-sm text-gray-500">
                                                         <TimeAgo
@@ -245,29 +273,37 @@ const handleEditSuccess = () => {
                                                     </span>
                                                 </TableCell>
 
-                                                {/* ACTION */}
+                                                {/* HÀNH ĐỘNG */}
                                                 <TableCell align="center">
-    <div className="flex justify-center gap-2">
-        <Button
-            onClick={() => handleEditBlog(blog)}
-            variant="outlined"
-            size="small"
-            sx={{ textTransform: 'none', fontWeight: 600 }}
-        >
-            Sửa
-        </Button>
+                                                    <div className="flex justify-center gap-2">
 
-        <Button
-            onClick={() => handleDeleteBlog(blog._id)}
-            color="error"
-            variant="contained"
-            size="small"
-            sx={{ textTransform: 'none', fontWeight: 600 }}
-        >
-            Xóa bài viết
-        </Button>
-    </div>
-</TableCell>
+                                                        <Button
+                                                            onClick={() => handleEditBlog(blog)}
+                                                            variant="outlined"
+                                                            size="small"
+                                                            sx={{
+                                                                textTransform: 'none',
+                                                                fontWeight: 600,
+                                                            }}
+                                                        >
+                                                            Sửa
+                                                        </Button>
+
+                                                        <Button
+                                                            onClick={() => handleDeleteBlog(blog._id)}
+                                                            color="error"
+                                                            variant="contained"
+                                                            size="small"
+                                                            sx={{
+                                                                textTransform: 'none',
+                                                                fontWeight: 600,
+                                                            }}
+                                                        >
+                                                            Xóa bài viết
+                                                        </Button>
+
+                                                    </div>
+                                                </TableCell>
 
                                             </TableRow>
 
@@ -281,21 +317,24 @@ const handleEditSuccess = () => {
 
                     </div>
 
-               ) : type === 1 ? (
+                ) : type === 1 ? (
 
-    /* THÊM BÀI VIẾT */
-    <AddBlog onSuccess={() => setType(0)} />
+                    /* THÊM BÀI VIẾT */
+                    <AddBlog
+                        key="add-blog"
+                        onSuccess={handleSuccess}
+                    />
 
-) : (
+                ) : (
 
-    /* SỬA BÀI VIẾT */
-    <AddBlog
-        key={editingBlog?._id}
-        blog={editingBlog}
-        onSuccess={handleEditSuccess}
-    />
+                    /* SỬA BÀI VIẾT */
+                    <AddBlog
+                        key={editingBlog?._id || 'edit-blog'}
+                        blog={editingBlog}
+                        onSuccess={handleSuccess}
+                    />
 
-)}
+                )}
 
             </div>
         </div>

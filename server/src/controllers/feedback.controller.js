@@ -190,14 +190,35 @@ class FeedbackController {
   }
 async getLatestFeedback(req, res) {
     try {
-      const feedbacks = await feedbackModel
-        .find({ rating: { $gte: 4 }, isHidden: { $ne: true } })  
-        .sort({ createdAt: -1 })
-        .limit(8)
-        .populate("userId", "fullName avatar")
-        .populate("productId", "nameProduct imagesProduct");
+      const visibleFilter = { isHidden: { $ne: true } };
+      const [feedbacks, ratingStats] = await Promise.all([
+        feedbackModel
+          .find({ ...visibleFilter, rating: { $gte: 4 } })
+          .sort({ createdAt: -1 })
+          .limit(8)
+          .populate("userId", "fullName avatar")
+          .populate("productId", "nameProduct imagesProduct"),
+        feedbackModel.aggregate([
+          { $match: visibleFilter },
+          {
+            $group: {
+              _id: null,
+              averageRating: { $avg: "$rating" },
+              totalReviews: { $sum: 1 },
+            },
+          },
+        ]),
+      ]);
 
-      return res.status(200).json({ message: "Success", metadata: feedbacks });
+      const stats = ratingStats[0] || {};
+      return res.status(200).json({
+        message: "Success",
+        metadata: {
+          feedbacks,
+          averageRating: Math.round(Number(stats.averageRating || 0) * 10) / 10,
+          totalReviews: stats.totalReviews || 0,
+        },
+      });
     } catch (error) {
       return res.status(500).json({ message: error.message });
     }

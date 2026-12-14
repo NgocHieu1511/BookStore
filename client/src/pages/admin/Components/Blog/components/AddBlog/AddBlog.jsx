@@ -12,9 +12,9 @@ import { requestCreateBlog,
 
 import { toast } from 'react-toastify';
 
-function AddBlog( blog = null, onSuccess ) {
-     const isEdit = Boolean(blog);
- const [valueText, setValueText] = useState(blog?.content || '');
+function AddBlog({ blog = null, onSuccess }) {
+    const isEdit = Boolean(blog);
+    const [valueText, setValueText] = useState(blog?.content || '');
     const [nameBlog, setNameBlog] = useState(blog?.nameBlog || '');
     const [img, setImg] = useState(null);
     const [previewImg, setPreviewImg] = useState(blog?.image || null);

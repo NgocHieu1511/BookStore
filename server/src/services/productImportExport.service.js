@@ -1,3 +1,4 @@
+const fs = require("fs");
 const path = require("path");
 const { Readable } = require("stream");
 const ExcelJS = require("exceljs");
@@ -6,10 +7,54 @@ const cloudinary = require("../config/Cloudinary");
 
 const MAX_IMAGES_PER_ROW = 10;
 
+// ---------- ẢNH TỪ THƯ MỤC TRÊN MÁY ----------
+// Chỉ dùng được khi server chạy trên CHÍNH máy chứa ảnh.
+// Nếu đặt IMPORT_IMAGE_DIR trong .env thì chỉ cho đọc ảnh nằm trong thư mục đó
+// (đường dẫn tương đối sẽ tính từ thư mục này).
+const LOCAL_IMAGE_EXT = new Set([".jpg", ".jpeg", ".png", ".webp", ".gif"]);
+const MAX_LOCAL_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
+
+const isUrl = (u) => /^https?:\/\//i.test(u);
+
+// Bỏ dấu nháy (Windows "Copy as path" tự thêm) và tiền tố file://
+const cleanPath = (u) =>
+  u.replace(/^["']|["']$/g, "").replace(/^file:\/\/\/?/i, "").trim();
+
+function resolveLocalImage(input) {
+  const raw = cleanPath(input);
+  const baseDir = process.env.IMPORT_IMAGE_DIR
+    ? path.resolve(process.env.IMPORT_IMAGE_DIR)
+    : null;
+
+  if (!baseDir && !path.isAbsolute(raw)) {
+    throw new Error(`"${input}" không phải URL hoặc đường dẫn tuyệt đối`);
+  }
+  const full = baseDir ? path.resolve(baseDir, raw) : path.resolve(raw);
+
+  if (baseDir) {
+    const rel = path.relative(baseDir, full);
+    if (rel.startsWith("..") || path.isAbsolute(rel)) {
+      throw new Error(`Ảnh phải nằm trong thư mục ${baseDir}`);
+    }
+  }
+  if (!LOCAL_IMAGE_EXT.has(path.extname(full).toLowerCase())) {
+    throw new Error(`"${input}" không phải file ảnh (jpg, png, webp, gif)`);
+  }
+  let st;
+  try { st = fs.statSync(full); }
+  catch { throw new Error(`Không tìm thấy file ảnh "${input}" trên máy chạy server`); }
+  if (!st.isFile()) throw new Error(`"${input}" không phải file`);
+  if (st.size > MAX_LOCAL_IMAGE_BYTES) throw new Error(`Ảnh "${input}" lớn hơn 10MB`);
+  return full;
+}
+
 const KEYS = [
   "nameProduct", "priceProduct", "discountProduct", "stockProduct",
   "descriptionProduct", "category", "images", "metadata",
 ];
+
+// Cột dùng cho file nhập mẫu: không có tồn kho (tồn kho chỉ đổi qua mục Kho Hàng)
+const IMPORT_KEYS = KEYS.filter((k) => k !== "stockProduct");
 
 const FORMATS = {
   xlsx: { mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" },
@@ -31,7 +76,7 @@ const toRow = (p) => ({
 });
 
 // ---------- XUẤT ----------
-async function buildFile(rows, format) {
+async function buildFile(rows, format, keys = KEYS) {
   if (format === "json") {
     return Buffer.from(JSON.stringify(rows, null, 2), "utf8");
   }
@@ -47,7 +92,7 @@ async function buildFile(rows, format) {
 
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("Products");
-  ws.columns = KEYS.map((key) => ({
+  ws.columns = keys.map((key) => ({
     header: key,
     key,
     width: key === "descriptionProduct" || key === "images" ? 50 : 20,
@@ -148,12 +193,14 @@ function normalizeRow(raw, categoryMap) {
   const imagesProduct = (Array.isArray(raw.images) ? raw.images : str(raw.images).split(/[|\n]/))
     .map(str)
     .filter(Boolean);
-  if (!imagesProduct.length || !imagesProduct.every((u) => /^https?:\/\//i.test(u))) {
-    throw new Error("Cần ít nhất 1 URL ảnh hợp lệ (http/https)");
+  if (!imagesProduct.length) {
+    throw new Error("Cần ít nhất 1 ảnh (URL http/https hoặc đường dẫn file trên máy)");
   }
   if (imagesProduct.length > MAX_IMAGES_PER_ROW) {
     throw new Error(`Mỗi sản phẩm tối đa ${MAX_IMAGES_PER_ROW} ảnh`);
   }
+  // Kiểm tra sớm: đường dẫn nào sai thì báo lỗi dòng đó, chưa upload gì cả
+  imagesProduct.forEach((u) => { if (!isUrl(u)) resolveLocalImage(u); });
 
   let metadata = raw.metadata;
   if (typeof metadata === "string") {
@@ -172,7 +219,7 @@ function normalizeRow(raw, categoryMap) {
     metadata: metadata ?? {},
     priceProduct: toNumber(raw.priceProduct, "giá", { required: true }),
     discountProduct: toNumber(raw.discountProduct, "giảm giá"),
-    stockProduct: toNumber(raw.stockProduct, "tồn kho", { integer: true }),
+    stockProduct: 0, // bỏ qua cột tồn kho trong file; muốn có hàng thì nhập kho ở mục Kho Hàng
   };
 }
 
@@ -191,17 +238,20 @@ const isOwnCloudinary = (u) => {
 };
 
 // Với mỗi URL ngoài: nhờ Cloudinary tự tải về (server không tự fetch URL -> tránh SSRF).
+// Với đường dẫn file trên máy: đọc từ đĩa rồi upload.
 // Nếu 1 ảnh lỗi: xóa các ảnh vừa đẩy của dòng này rồi báo lỗi, không để ảnh mồ côi.
 async function uploadImagesFromUrls(urls) {
   const result = [];
   const uploadedPublicIds = [];
   try {
     for (const u of urls) {
-      if (isOwnCloudinary(u)) {
+      if (isUrl(u) && isOwnCloudinary(u)) {
         result.push(u);
         continue;
       }
-      const r = await cloudinary.uploader.upload(u, {
+      // URL ngoài -> Cloudinary tự tải; file trên máy -> upload từ đường dẫn đã kiểm tra
+      const source = isUrl(u) ? u : resolveLocalImage(u);
+      const r = await cloudinary.uploader.upload(source, {
         folder: "products",
         resource_type: "image",
       });
@@ -218,5 +268,5 @@ async function uploadImagesFromUrls(urls) {
 }
 
 module.exports = {
-  KEYS, FORMATS, toRow, buildFile, parseFile, normalizeRow, uploadImagesFromUrls,
+  KEYS, IMPORT_KEYS, FORMATS, toRow, buildFile, parseFile, normalizeRow, uploadImagesFromUrls,
 };

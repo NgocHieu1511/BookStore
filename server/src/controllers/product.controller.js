@@ -18,6 +18,22 @@ const io = require("../services/productImportExport.service");
 const MAX_IMPORT_ROWS = 500;
 const LOW_STOCK = 10; // dưới hoặc bằng số này là "sắp hết hàng"
 
+const uploadImage = (buffer) =>
+  new Promise((resolve, reject) => {
+    const uploadStream = cloudinary.uploader.upload_stream(
+      {
+        folder: "products",
+        resource_type: "image",
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        resolve(result);
+      },
+    );
+
+    uploadStream.end(buffer);
+  });
+
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 // Đọc số từ query, rỗng hoặc sai thì trả null
@@ -39,7 +55,6 @@ class ProductController {
       nameProduct,
       priceProduct,
       discountProduct,
-      stockProduct,
       descriptionProduct,
       categoryProduct,
       metadata,
@@ -48,7 +63,6 @@ class ProductController {
       !nameProduct ||
       !priceProduct ||
       !discountProduct ||
-      !stockProduct ||
       !descriptionProduct ||
       !categoryProduct ||
       !dataImages ||
@@ -60,19 +74,15 @@ class ProductController {
     let imagesProduct = [];
 
     for (const image of dataImages) {
-      const { path, filename } = image;
-      const { url } = await cloudinary.uploader.upload(path, {
-        folder: "products",
-        resource_type: "image",
-      });
-      imagesProduct.push(url || filename);
+      const { secure_url } = await uploadImage(image.buffer);
+      imagesProduct.push(secure_url);
     }
 
     const newProduct = await productModel.create({
       nameProduct,
       priceProduct,
       discountProduct,
-      stockProduct,
+      stockProduct: 0, // tồn kho chỉ thay đổi qua mục Kho Hàng (nhập kho)
       descriptionProduct,
       categoryProduct,
       metadata: JSON.parse(metadata),
@@ -101,7 +111,6 @@ class ProductController {
       nameProduct,
       priceProduct,
       discountProduct,
-      stockProduct,
       descriptionProduct,
       categoryProduct,
       metadata,
@@ -115,7 +124,6 @@ class ProductController {
       !nameProduct ||
       !priceProduct ||
       !discountProduct ||
-      !stockProduct ||
       !descriptionProduct ||
       !categoryProduct ||
       !metadata ||
@@ -133,12 +141,8 @@ class ProductController {
 
     if (dataImages && dataImages.length > 0) {
       for (const image of dataImages) {
-        const { path, filename } = image;
-        const { url } = await cloudinary.uploader.upload(path, {
-          folder: "products",
-          resource_type: "image",
-        });
-        imagesProduct.push(url || filename);
+        const { secure_url } = await uploadImage(image.buffer);
+        imagesProduct.push(secure_url);
       }
     }
 
@@ -156,7 +160,6 @@ class ProductController {
         nameProduct,
         priceProduct,
         discountProduct,
-        stockProduct,
         descriptionProduct,
         categoryProduct,
         metadata: parserMetadata,
@@ -381,13 +384,12 @@ async getBestSeller(req, res) {
       nameProduct: "Tên sách ví dụ",
       priceProduct: 120000,
       discountProduct: 0,
-      stockProduct: 50,
       descriptionProduct: "Mô tả sách",
       category: "Nhập đúng tên một danh mục đã có",
       images: "https://example.com/anh-1.jpg|https://example.com/anh-2.jpg",
       metadata: {},
     };
-    const buffer = await io.buildFile([sample], format);
+    const buffer = await io.buildFile([sample], format, io.IMPORT_KEYS);
     res.setHeader("Content-Type", io.FORMATS[format].mime);
     res.setHeader("Content-Disposition", `attachment; filename="products-template.${format}"`);
     return res.send(buffer);

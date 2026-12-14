@@ -25,7 +25,7 @@ function BookCard({ dataItem, variant = "featured" }) {
   const discount = getEffectiveDiscount(dataItem);
   const oldPrice = Number(dataItem?.priceProduct || 0);
   const price = discount > 0 ? Math.round(oldPrice * (1 - discount / 100)) : oldPrice;
-  const cover = dataItem?.imagesProduct?.[1] || dataItem?.imagesProduct?.[0];
+  const cover = dataItem?.imagesProduct?.[0] || dataItem?.imagesProduct?.[0];
   const author = dataItem?.metadata?.author;
   const outOfStock = Number(dataItem?.stockProduct) <= 0;
   const sold = Number(dataItem?.countBuy) || 0;
