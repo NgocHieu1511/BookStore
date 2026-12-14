@@ -76,6 +76,13 @@ const paymentModel = new Schema(
       required: true,
     },
 
+    // Mã giao dịch của VNPay/MoMo, chống tạo trùng đơn (đơn COD không có)
+    transactionId: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
     // Lịch sử trạng thái đơn hàng
     statusHistory: [
       {

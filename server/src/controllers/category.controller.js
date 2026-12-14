@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const categoryModel = require("../models/category.model");
 const cloudinary = require("../config/Cloudinary");
 const { Created, OK } = require("../core/success.response");
@@ -58,6 +59,56 @@ class CategoryController {
         metadata: categoriesWithProductCount,
     }).send(res);
 }
+
+  async updateCategory(req, res) {
+    const { id } = req.params;
+    const file = req.file; // ảnh mới, không bắt buộc
+
+    try {
+      const nameCategory = String(req.body?.nameCategory || "").trim();
+
+      if (!mongoose.isValidObjectId(id)) {
+        throw new BadRequestError("Mã danh mục không hợp lệ");
+      }
+      if (!nameCategory) {
+        throw new BadRequestError("Tên danh mục không được để trống");
+      }
+
+      const category = await categoryModel.findById(id);
+      if (!category) {
+        throw new NotFoundError("Danh mục không tồn tại");
+      }
+
+      const oldImage = category.imageCategory;
+      category.nameCategory = nameCategory;
+
+      if (file) {
+        const { secure_url } = await cloudinary.uploader.upload(file.path, {
+          folder: "categorys",
+          resource_type: "image",
+        });
+        category.imageCategory = secure_url;
+      }
+
+      await category.save();
+
+      // Chỉ xóa ảnh cũ sau khi đã lưu thành công; lỗi dọn ảnh không làm hỏng việc cập nhật
+      if (file && oldImage) {
+        try {
+          await cloudinary.uploader.destroy(getPublicId(oldImage));
+        } catch (error) {
+          console.error("Không xóa được ảnh danh mục cũ:", error.message);
+        }
+      }
+
+      return new OK({
+        message: "Cập nhật danh mục thành công",
+        metadata: category,
+      }).send(res);
+    } finally {
+      if (file) await fs.unlink(file.path).catch(() => {});
+    }
+  }
 
   async deleteCategory(req, res) {
     const { id } = req.params;

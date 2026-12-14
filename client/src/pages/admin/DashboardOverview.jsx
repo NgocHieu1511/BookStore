@@ -63,7 +63,8 @@ const formatDayLabel = (dateKey) => {
 const statusLabels = {
   pending: "Chờ xác nhận",
   confirmed: "Đã xác nhận",
-  delivered: "Đang giao",
+  shipping: "Đang giao hàng",
+  delivered: "Đã giao hàng",
   completed: "Hoàn thành",
   cancelled: "Đã hủy",
 };
@@ -71,6 +72,7 @@ const statusLabels = {
 const statusColors = {
   pending: "bg-[#FFF0D8] text-[#904D00]",
   confirmed: "bg-[#DFF4FF] text-[#005D76]",
+  shipping: "bg-purple-100 text-purple-800",
   delivered: "bg-[#FE932C]/20 text-[#904D00]",
   completed: "bg-[#DFF4FF] text-[#005D76]",
   cancelled: "bg-[#FFDAD6] text-[#93000A]",

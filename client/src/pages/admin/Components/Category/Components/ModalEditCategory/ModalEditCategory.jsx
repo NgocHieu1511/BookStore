@@ -49,22 +49,19 @@ function ModalEditCategory({
 
             formData.append('nameCategory', valueCategory.trim());
 
-            // Gửi ID danh mục
-            formData.append(
-                'id',
-                dataOneCategory._id || dataOneCategory.id
-            );
-
             // Chỉ gửi ảnh khi người dùng chọn ảnh mới
             if (imageCategory) {
                 formData.append('imageCategory', imageCategory);
             }
 
             // Gọi API cập nhật danh mục
-            const res = await updateCategory(formData);
+            const res = await updateCategory(
+                dataOneCategory._id,
+                formData
+            );
 
             toast.success(
-                res.data?.message || 'Sửa danh mục thành công!'
+                res?.message || 'Sửa danh mục thành công!'
             );
 
             setImageCategory(null);

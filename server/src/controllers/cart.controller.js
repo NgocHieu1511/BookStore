@@ -194,31 +194,23 @@ class CartController {
   async getCartInUser(req, res) {
     const id = req.user;
 
-    const findCartUser = await cartModel
+    let findCartUser = await cartModel
       .findOne({ userId: id })
       .populate("products.productId");
-    //ÁP DỤNG MÃ GIẢM GIÁ CHO GIỎ HÀNG
-    // lấy ra thời gian
-    const today = new Date();
 
+    // User mới chưa có giỏ hàng -> tạo giỏ rỗng trước khi đọc totalPrice
+    if (!findCartUser) {
+      findCartUser = await cartModel.create({ userId: id, products: [] });
+    }
+
+    // Lấy các mã giảm giá còn hiệu lực và phù hợp với tổng tiền giỏ hàng
+    const today = new Date();
     const coupons = await couponModel.find({
       startDate: { $lte: today },
       endDate: { $gte: today },
       minPrice: { $lte: findCartUser.totalPrice },
       quantity: { $gt: 0 },
     });
-
-    if (!findCartUser) {
-      const newCart = await cartModel.create({
-        userId: id,
-        products: [],
-        coupons: coupons,
-      });
-      return new OK({
-        message: "Lấy giỏ hàng thành công",
-        metadata: { cart: newCart, coupons },
-      }).send(res);
-    }
 
     return new OK({
       message: "Lấy giỏ hàng thành công",

@@ -31,8 +31,13 @@ const STATUS_CONFIG = {
     color: "bg-blue-100 text-blue-800",
     icon: CheckCircle2,
   },
-  delivered: {
+  shipping: {
     label: "Đang giao hàng",
+    color: "bg-purple-100 text-purple-800",
+    icon: Truck,
+  },
+  delivered: {
+    label: "Đã giao hàng",
     color: "bg-purple-100 text-purple-800",
     icon: Truck,
   },
@@ -51,6 +56,7 @@ const STATUS_CONFIG = {
 const ORDER_STEPS = [
   "pending",
   "confirmed",
+  "shipping",
   "delivered",
   "completed",
 ];
@@ -288,7 +294,7 @@ function OrderDetail() {
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-5 sm:grid-cols-5">
               {ORDER_STEPS.map((step, index) => {
                 const stepInfo = STATUS_CONFIG[step];
                 const StepIcon = stepInfo.icon;

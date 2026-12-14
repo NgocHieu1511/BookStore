@@ -6,13 +6,12 @@ const couponModel = require("../models/coupon.model");
 const productModel = require("../models/product.model");
 const { NotFoundError, BadRequestError } = require("../core/error.response");
 const { Created, OK } = require("../core/success.response");
+const { ProductCode, VnpLocale, dateFormat } = require("vnpay");
 const {
-  VNPay,
-  ignoreLogger,
-  ProductCode,
-  VnpLocale,
-  dateFormat,
-} = require("vnpay");
+  createVnpay,
+  getMomoKeys,
+  verifyMomoSignature,
+} = require("../config/paymentGateway");
 const crypto = require("crypto");
 const https = require("https");
 function generatePayID() {
@@ -67,6 +66,61 @@ async function restoreStock(products) {
     await productModel.bulkWrite(operations);
   }
 }
+// Tạo đơn sau khi cổng thanh toán xác nhận. Chỉ gọi khi ĐÃ kiểm tra chữ ký.
+async function createPaidOrder({ userId, paymentMethod, transactionId, paidAmount }) {
+  // Cùng một giao dịch gọi lại (F5, gửi lại URL) -> trả về đơn cũ
+  const existing = await paymentModel.findOne({ transactionId });
+  if (existing) return existing;
+
+  const cart = await cartModel.findOne({ userId });
+  if (!cart || cart.products.length === 0) {
+    console.error(`[payment] ${transactionId}: đã thu tiền nhưng giỏ hàng trống`);
+    throw new NotFoundError("Giỏ hàng không tồn tại, vui lòng liên hệ cửa hàng");
+  }
+
+  // Cùng công thức với lúc tạo link thanh toán
+  const amount = Number(cart.couponId ? cart.finalPrice : cart.totalPrice);
+  if (amount !== paidAmount) {
+    console.error(
+      `[payment] ${transactionId}: đã trả ${paidAmount}, giỏ hàng ${amount}`,
+    );
+    throw new BadRequestError(
+      "Số tiền thanh toán không khớp giỏ hàng, vui lòng liên hệ cửa hàng",
+    );
+  }
+
+  let newPayment;
+  try {
+    newPayment = await paymentModel.create({
+      userId,
+      products: cart.products,
+      totalPrice: cart.totalPrice,
+      fullName: cart.fullName,
+      phoneNumber: cart.phoneNumber,
+      address: cart.address,
+      email: cart.email,
+      finalPrice: paidAmount,
+      couponId: cart.couponId,
+      paymentMethod,
+      transactionId,
+      status: "pending",
+    });
+  } catch (error) {
+    // Hai callback chạy cùng lúc: index unique chặn đơn thứ hai
+    if (error.code === 11000) {
+      return paymentModel.findOne({ transactionId });
+    }
+    throw error;
+  }
+
+  await cart.deleteOne();
+  await cartModel.create({ userId, products: [] });
+  await couponModel.findByIdAndUpdate(cart.couponId, {
+    $inc: { quantity: -1 },
+  });
+
+  return newPayment;
+}
 class PaymentController {
   async createPayment(req, res) {
     //lấy ra trạng thái thanh toán từ body
@@ -116,14 +170,7 @@ class PaymentController {
     }
     // THANH TOÁN VNPAY
     else if (typePayment === "vnpay") {
-      const vnpay = new VNPay({
-        tmnCode: "HJH61TZ7",
-        secureSecret: "QZELHPTXXXVECOTIPGARIOCTNTFBPITC",
-        vnpayHost: "https://sandbox.vnpayment.vn",
-        testMode: true, // tùy chọn
-        hashAlgorithm: "SHA512", // tùy chọn
-        loggerFn: ignoreLogger, // tùy chọn
-      });
+      const vnpay = createVnpay();
       const tomorrow = new Date();
       tomorrow.setDate(tomorrow.getDate() + 1);
       const vnpayResponse = vnpay.buildPaymentUrl({
@@ -146,8 +193,7 @@ class PaymentController {
         metadata: vnpayResponse,
       }).send(res);
     } else if (typePayment === "momo") {
-      const accessKey = "F8BBA842ECF85";
-      const secretKey = "K951B6PE1waDMi640xX08PD3vg6EkVlz";
+      const { accessKey, secretKey } = getMomoKeys();
       const partnerCode = "MOMO";
       const orderId = partnerCode + new Date().getTime();
       const requestId = orderId;
@@ -242,87 +288,48 @@ class PaymentController {
   }
   //lấy ra dữ liệu từ vnpay trả về
   async vnpayCallback(req, res) {
-    const { vnp_ResponseCode, vnp_OrderInfo } = req.query;
+    let result;
+    try {
+      result = createVnpay().verifyReturnUrl({ ...req.query });
+    } catch (error) {
+      console.error("[payment] VNPay verify:", error.message);
+    }
 
-    if (vnp_ResponseCode !== "00") {
+    if (!result?.isVerified) {
+      throw new BadRequestError("Chữ ký thanh toán không hợp lệ");
+    }
+    if (!result.isSuccess) {
       throw new BadRequestError("Thanh toán thất bại");
     }
 
-    const userId = vnp_OrderInfo.split(" ")[4];
-    const findCartUser = await cartModel.findOne({ userId });
-    if (!findCartUser) {
-      throw new NotFoundError("Giỏ hàng không tồn tại");
-    }
-    const finalPrice = findCartUser.couponId
-  ? findCartUser.finalPrice
-  : findCartUser.totalPrice;
-    const newPayment = await paymentModel.create({
-      userId,
-      products: findCartUser.products,
-      totalPrice: findCartUser.totalPrice,
-      fullName: findCartUser.fullName,
-      phoneNumber: findCartUser.phoneNumber,
-      address: findCartUser.address,
-      email: findCartUser.email,
-      finalPrice: findCartUser.finalPrice || findCartUser.totalPrice,
-      couponId: findCartUser.couponId,
+    const { vnp_OrderInfo, vnp_TxnRef, vnp_Amount } = req.query;
+    const newPayment = await createPaidOrder({
+      userId: vnp_OrderInfo.split(" ")[4],
       paymentMethod: "vnpay",
-      status: "pending",
-    });
-    // await updateCountBuy(newPayment.products);
-
-    await findCartUser.deleteOne();
-    await cartModel.create({
-      userId,
-      products: [],
-    });
-    await couponModel.findByIdAndUpdate(findCartUser.couponId, {
-      $inc: { quantity: -1 },
+      transactionId: `vnpay:${vnp_TxnRef}`,
+      paidAmount: Number(vnp_Amount) / 100, // VNPay gửi số tiền x100
     });
 
-        return res.redirect(`${process.env.CLIENT_URL}/payment-success/${newPayment._id}`);
+    return res.redirect(`${process.env.CLIENT_URL}/payment-success/${newPayment._id}`);
   }
   async momoCallback(req, res) {
-    const { resultCode, orderInfo } = req.query;
+    if (!verifyMomoSignature(req.query)) {
+      throw new BadRequestError("Chữ ký thanh toán không hợp lệ");
+    }
+
+    const { resultCode, orderInfo, orderId, amount } = req.query;
     if (resultCode !== "0") {
       throw new BadRequestError("Thanh toán thất bại");
     }
 
-    const userId = orderInfo.split(" ")[4];
-    const findCartUser = await cartModel.findOne({ userId });
-    if (!findCartUser) {
-      throw new NotFoundError("Giỏ hàng không tồn tại");
-    }
-    const finalPrice = findCartUser.couponId
-  ? findCartUser.finalPrice
-  : findCartUser.totalPrice;
-
-
-
-    const newPayment = await paymentModel.create({
-      userId,
-      products: findCartUser.products,
-      totalPrice: findCartUser.totalPrice,
-      fullName: findCartUser.fullName,
-      phoneNumber: findCartUser.phoneNumber,
-      address: findCartUser.address,
-      email: findCartUser.email,
-      finalPrice: findCartUser.finalPrice || findCartUser.totalPrice,
-      couponId: findCartUser.couponId,
+    const newPayment = await createPaidOrder({
+      userId: orderInfo.split(" ")[4],
       paymentMethod: "momo",
-      status: "pending",
+      transactionId: `momo:${orderId}`,
+      paidAmount: Number(amount),
     });
-    // await updateCountBuy(newPayment.products);
 
-    await findCartUser.deleteOne();
-    await cartModel.create({
-      userId,
-      products: [],
-    });
-    await couponModel.findByIdAndUpdate(findCartUser.couponId, {
-      $inc: { quantity: -1 },
-    });
-     return res.redirect(`${process.env.CLIENT_URL}/payment-success/${newPayment._id}`);
+    return res.redirect(`${process.env.CLIENT_URL}/payment-success/${newPayment._id}`);
   }
   //CHỨC NĂNG LẤY DANH SÁCH ĐƠN HÀNG CỦA ADMIN
   // async getPaymentsAdmin(req, res) {
@@ -432,7 +439,7 @@ async getPaymentsAdmin(req, res) {
     [
       "pending",
       "confirmed",
-      
+      "shipping",
       "delivered",
       "completed",
       "cancelled",

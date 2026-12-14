@@ -102,8 +102,13 @@ useEffect(() => {
         color: "bg-blue-100 text-blue-800",
       },
 
-      delivered: {
+      shipping: {
         text: "Đang giao hàng",
+        color: "bg-purple-100 text-purple-800",
+      },
+
+      delivered: {
+        text: "Đã giao hàng",
         color: "bg-purple-100 text-purple-800",
       },
 
