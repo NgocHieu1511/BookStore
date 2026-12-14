@@ -209,20 +209,6 @@ Tiền tố chung: `/api`
 
 Xác thực dùng JWT lưu trong cookie (`accessToken`, có `refresh-token`). Socket.IO cũng xác thực bằng cookie này; mỗi user có phòng riêng và admin có phòng chung `admins`.
 
-## 🚧 Việc cần làm trước khi triển khai production
-
-- **Địa chỉ callback thanh toán** VNPay/MoMo đang ghi cứng `http://localhost:3000/...` trong `server/src/controllers/payment.controller.js`; cần chuyển sang domain thật (nên đưa vào `.env`).
-- **VNPay** đang đặt `testMode: true` và trỏ sandbox trong `server/src/config/paymentGateway.js`.
-- **Cổng server và CORS** đang ghi cứng trong `server/src/server.js`.
-- **Khóa TinyMCE** đang ghi cứng trong `AddProduct.jsx` và `AddBlog.jsx`; nên chuyển vào biến môi trường `VITE_...`.
-- Chưa có test tự động, CI/CD và Docker.
-- File JS build khá nặng (~2 MB); có thể chia nhỏ bằng `React.lazy`.
-
-## 🔒 Lưu ý bảo mật
-
-- **Không commit file `.env`** (đã khai báo trong `.gitignore`). Nếu từng đẩy khóa thật (Mongo, Cloudinary, Gmail, VNPay, MoMo, Meilisearch...), hãy **đổi (rotate) toàn bộ**.
-- Dùng môi trường sandbox của VNPay/MoMo khi phát triển.
-- Đặt `JWT_SECRET` dài và ngẫu nhiên, đặt `NODE_ENV=production` khi chạy thật (HTTPS).
 
 ## 📝 Giấy phép
 
