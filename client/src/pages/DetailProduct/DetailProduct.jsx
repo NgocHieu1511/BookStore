@@ -129,8 +129,8 @@ useEffect(() => {
       <>
         <Header />
 
-        <div className="flex min-h-[500px] items-center justify-center">
-          <div className="text-lg text-gray-500">Đang tải sản phẩm...</div>
+        <div className="flex min-h-[500px] items-center justify-center bg-surface text-on-surface">
+          <div className="text-lg text-gray-500 dark:text-on-surface-variant">Đang tải sản phẩm...</div>
         </div>
 
         <Footer />
@@ -146,8 +146,8 @@ useEffect(() => {
       <>
         <Header />
 
-        <div className="flex min-h-[500px] items-center justify-center">
-          <p className="text-lg text-gray-500">Không tìm thấy sản phẩm</p>
+        <div className="flex min-h-[500px] items-center justify-center bg-surface text-on-surface">
+          <p className="text-lg text-gray-500 dark:text-on-surface-variant">Không tìm thấy sản phẩm</p>
         </div>
 
         <Footer />
@@ -219,14 +219,14 @@ const handleAddToCart = async () => {
 };
 
   return (
-    <div className="bg-[#f2f4f5] min-h-screen">
+    <div className="min-h-screen bg-surface">
       {/* HEADER */}
       <header>
         <Header />
       </header>
 
       {/* BREADCRUMB */}
-      <div className="mx-auto max-w-[1230px] px-4 py-4 text-sm text-gray-500">
+      <div className="mx-auto max-w-[1230px] px-4 py-4 text-sm text-gray-500 dark:text-on-surface-variant">
         <span className="cursor-pointer hover:text-[#c92127]">Trang chủ</span>
 
         <span className="mx-2">&gt;</span>
@@ -235,20 +235,20 @@ const handleAddToCart = async () => {
 
         <span className="mx-2">&gt;</span>
 
-        <span className="text-gray-700">{name}</span>
+        <span className="text-gray-700 dark:text-on-surface">{name}</span>
       </div>
 
       {/* MAIN */}
       <main className="mx-auto max-w-[1230px] px-4 pb-10">
         {/* PRODUCT MAIN */}
-        <div className="mb-6 flex flex-col gap-8 rounded-lg bg-white p-6 shadow-sm md:flex-row">
+        <div className="mb-6 flex flex-col gap-8 rounded-lg bg-white p-6 shadow-sm dark:bg-surface-container-low md:flex-row">
           {/* ==============================
               LEFT - IMAGES
           ============================== */}
 
           <div className="flex w-full flex-col items-center md:w-5/12">
             {/* MAIN IMAGE */}
-            <div className="relative mb-4 flex h-[400px] w-full items-center justify-center overflow-hidden rounded-md border border-gray-100 p-4">
+            <div className="relative mb-4 flex h-[400px] w-full items-center justify-center overflow-hidden rounded-md border border-gray-100 p-4 dark:border-outline-variant">
               {images.length > 0 ? (
                 <img
                   src={images[selectedImage]}
@@ -256,7 +256,7 @@ const handleAddToCart = async () => {
                   className="h-full max-h-full w-full object-contain"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center bg-gray-100 text-gray-400">
+                <div className="flex h-full w-full items-center justify-center bg-gray-100 text-gray-400 dark:bg-surface-container-high dark:text-on-surface-variant">
                   Không có hình ảnh
                 </div>
               )}
@@ -279,7 +279,7 @@ const handleAddToCart = async () => {
                     className={`h-20 w-16 overflow-hidden rounded border-2 p-1 ${
                       selectedImage === index
                         ? "border-[#c92127]"
-                        : "border-gray-200 hover:border-[#c92127]"
+                        : "border-gray-200 hover:border-[#c92127] dark:border-outline-variant"
                     }`}
                   >
                     <img
@@ -302,13 +302,13 @@ const handleAddToCart = async () => {
         w-full
         rounded-lg
         border-2
-        border-gray-300
-        bg-gray-100
+        border-gray-300 dark:border-outline-variant
+        bg-gray-100 dark:bg-surface-container-high
         px-6
         py-3
         text-sm
         font-semibold
-        text-gray-600
+        text-gray-600 dark:text-on-surface-variant
         shadow-sm
         transition-all
         duration-200
@@ -358,7 +358,7 @@ const handleAddToCart = async () => {
             )}
 
             {/* POLICY */}
-            <div className="mt-6 w-full px-2 text-sm text-gray-700">
+            <div className="mt-6 w-full px-2 text-sm text-gray-700 dark:text-on-surface">
               <p className="mb-3 font-bold">
                 Chính sách ưu đãi của Bookstore.com
               </p>
@@ -400,12 +400,12 @@ const handleAddToCart = async () => {
 
           <div className="w-full md:w-7/12">
             {/* PRODUCT NAME */}
-            <h1 className="mb-3 text-2xl font-normal leading-tight text-[#333]">
+            <h1 className="mb-3 text-2xl font-normal leading-tight text-[#333] dark:text-on-surface">
               {name}
             </h1>
 
             {/* BASIC INFO */}
-            <div className="mb-4 grid grid-cols-1 gap-y-2 text-sm text-gray-700 sm:grid-cols-2">
+            <div className="mb-4 grid grid-cols-1 gap-y-2 text-sm text-gray-700 dark:text-on-surface sm:grid-cols-2">
               <div>
                 Tác giả:{" "}
                 <span className="font-bold">
@@ -451,7 +451,7 @@ const handleAddToCart = async () => {
             </div>
 
             {/* RATING */}
-<div className="mb-4 flex items-center gap-3 text-sm text-gray-500">
+<div className="mb-4 flex items-center gap-3 text-sm text-gray-500 dark:text-on-surface-variant">
   <div className="flex">
     {[1, 2, 3, 4, 5].map((star) => (
       <span
@@ -459,7 +459,7 @@ const handleAddToCart = async () => {
         className={
           star <= Math.round(averageRating)
             ? "text-yellow-400"
-            : "text-gray-300"
+            : "text-gray-300 dark:text-outline"
         }
       >
         ★
@@ -468,7 +468,7 @@ const handleAddToCart = async () => {
   </div>
 
   {reviewCount > 0 && (
-    <span className="font-medium text-gray-700">
+    <span className="font-medium text-gray-700 dark:text-on-surface">
       {averageRating.toFixed(1)}
     </span>
   )}
@@ -478,7 +478,7 @@ const handleAddToCart = async () => {
 
             {/* FLASH SALE */}
             {discount > 0 && (
-              <div className="mb-4 overflow-hidden rounded-md border border-red-100 bg-red-50">
+              <div className="mb-4 overflow-hidden rounded-md border border-red-100 bg-red-50 dark:border-outline-variant dark:bg-surface-container-high">
                 <div className="flex items-center justify-between bg-gradient-to-r from-red-600 to-red-400 px-4 py-2 text-white">
                   <div className="flex items-center gap-2 text-xl font-bold italic">
                     <Zap size={22} fill="currentColor" />
@@ -491,7 +491,7 @@ const handleAddToCart = async () => {
                 </div>
 
                 <div className="p-3">
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-gray-600 dark:text-on-surface-variant">
                     Sản phẩm đang được giảm {discount}%
                   </p>
                 </div>
@@ -505,7 +505,7 @@ const handleAddToCart = async () => {
               </span>
 
               {oldPrice && (
-                <span className="text-lg text-gray-400 line-through">
+                <span className="text-lg text-gray-400 line-through dark:text-on-surface-variant">
                   {oldPrice.toLocaleString("vi-VN")} đ
                 </span>
               )}
@@ -522,7 +522,7 @@ const handleAddToCart = async () => {
             </p>
 
             {/* SHIPPING */}
-            <div className="mb-6 rounded-md border border-gray-200 p-4">
+            <div className="mb-6 rounded-md border border-gray-200 p-4 dark:border-outline-variant">
               <h3 className="mb-3 border-b pb-2 text-base font-bold">
                 Thông tin vận chuyển
               </h3>
@@ -543,9 +543,9 @@ const handleAddToCart = async () => {
                 <div>
                   <p className="text-sm font-bold">Giao hàng tiêu chuẩn</p>
 
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-gray-500 dark:text-on-surface-variant">
                     Dự kiến giao{" "}
-                    <span className="font-bold text-gray-700">2 - 5 ngày</span>
+                    <span className="font-bold text-gray-700 dark:text-on-surface">2 - 5 ngày</span>
                   </p>
                 </div>
               </div>
@@ -580,11 +580,11 @@ const handleAddToCart = async () => {
             <div className="flex items-center gap-4">
               <span className="text-sm font-bold">Số lượng:</span>
 
-              <div className="flex h-9 w-28 overflow-hidden rounded border border-gray-300">
+              <div className="flex h-9 w-28 overflow-hidden rounded border border-gray-300 dark:border-outline-variant">
                 <button
                   onClick={decreaseQuantity}
                   disabled={stock <= 0}
-                  className="flex flex-1 items-center justify-center bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center bg-gray-100 hover:bg-gray-200 disabled:opacity-50 dark:bg-surface-container-high dark:hover:bg-surface-container-highest"
                 >
                   <Minus size={16} />
                 </button>
@@ -593,13 +593,13 @@ const handleAddToCart = async () => {
                   type="text"
                   value={quantity}
                   readOnly
-                  className="w-12 border-none p-0 text-center text-sm focus:ring-0"
+                  className="w-12 border-none bg-transparent p-0 text-center text-sm text-on-surface focus:ring-0"
                 />
 
                 <button
                   onClick={increaseQuantity}
                   disabled={stock <= 0 || quantity >= stock}
-                  className="flex flex-1 items-center justify-center bg-gray-100 hover:bg-gray-200 disabled:opacity-50"
+                  className="flex flex-1 items-center justify-center bg-gray-100 hover:bg-gray-200 disabled:opacity-50 dark:bg-surface-container-high dark:hover:bg-surface-container-highest"
                 >
                   <Plus size={16} />
                 </button>
@@ -612,30 +612,30 @@ const handleAddToCart = async () => {
             THÔNG TIN CHI TIẾT
         ============================== */}
 
-        <div className="mb-6 rounded-lg bg-white p-6 shadow-sm">
+        <div className="mb-6 rounded-lg bg-white p-6 shadow-sm dark:bg-surface-container-low">
           <h2 className="mb-4 text-lg font-bold">Thông tin chi tiết</h2>
 
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <tbody>
-                <tr className="border-b border-gray-100">
-                  <th className="w-[200px] py-3 text-left font-normal text-gray-500">
+                <tr className="border-b border-gray-100 dark:border-outline-variant">
+                  <th className="w-[200px] py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
                     Mã sản phẩm
                   </th>
 
                   <td className="py-3">{product?._id}</td>
                 </tr>
 
-                <tr className="border-b border-gray-100">
-                  <th className="py-3 text-left font-normal text-gray-500">
+                <tr className="border-b border-gray-100 dark:border-outline-variant">
+                  <th className="py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
                     Tên sản phẩm
                   </th>
 
                   <td className="py-3">{name}</td>
                 </tr>
 
-                <tr className="border-b border-gray-100">
-                  <th className="py-3 text-left font-normal text-gray-500">
+                <tr className="border-b border-gray-100 dark:border-outline-variant">
+                  <th className="py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
                     Nhà xuất bản
                   </th>
 
@@ -644,8 +644,8 @@ const handleAddToCart = async () => {
                   </td>
                 </tr>
 
-                <tr className="border-b border-gray-100">
-                  <th className="py-3 text-left font-normal text-gray-500">
+                <tr className="border-b border-gray-100 dark:border-outline-variant">
+                  <th className="py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
                     Tác giả
                   </th>
 
@@ -654,8 +654,8 @@ const handleAddToCart = async () => {
                   </td>
                 </tr>
 
-                <tr className="border-b border-gray-100">
-                  <th className="py-3 text-left font-normal text-gray-500">
+                <tr className="border-b border-gray-100 dark:border-outline-variant">
+                  <th className="py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
                     Hình thức bìa
                   </th>
 
@@ -668,8 +668,8 @@ const handleAddToCart = async () => {
                   </td>
                 </tr>
 
-                <tr className="border-b border-gray-100">
-                  <th className="py-3 text-left font-normal text-gray-500">
+                <tr className="border-b border-gray-100 dark:border-outline-variant">
+                  <th className="py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
                     Tồn kho
                   </th>
 
@@ -677,7 +677,7 @@ const handleAddToCart = async () => {
                 </tr>
 
               <tr>
-    <th className="py-3 text-left font-normal text-gray-500">
+    <th className="py-3 text-left font-normal text-gray-500 dark:text-on-surface-variant">
         Danh mục
     </th>
 
@@ -694,10 +694,10 @@ const handleAddToCart = async () => {
             MÔ TẢ SẢN PHẨM
         ============================== */}
 
-        <div className="mb-6 rounded-lg bg-white p-6 shadow-sm">
+        <div className="mb-6 rounded-lg bg-white p-6 shadow-sm dark:bg-surface-container-low">
   <h2 className="mb-4 text-lg font-bold">Mô tả sản phẩm</h2>
 
-  <div className="text-sm leading-relaxed text-gray-700">
+  <div className="text-sm leading-relaxed text-gray-700 dark:text-on-surface">
     <p className="mb-3 font-bold">{name}</p>
 
     <div className="relative">
@@ -714,7 +714,7 @@ const handleAddToCart = async () => {
 
       {/* Lớp mờ dần ở đáy khi đang thu gọn */}
       {isLongDesc && !showFullDesc && (
-        <div className="pointer-events-none absolute bottom-0 left-0 h-20 w-full bg-gradient-to-t from-white to-transparent" />
+        <div className="pointer-events-none absolute bottom-0 left-0 h-20 w-full bg-gradient-to-t from-white to-transparent dark:from-surface-container-low" />
       )}
     </div>
 
@@ -723,7 +723,7 @@ const handleAddToCart = async () => {
         <button
           type="button"
           onClick={() => setShowFullDesc((prev) => !prev)}
-          className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+          className="inline-flex items-center gap-1 rounded-md border border-gray-300 px-4 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50 dark:border-outline-variant dark:text-on-surface dark:hover:bg-surface-container-high"
         >
           {showFullDesc ? (
             <>Thu gọn <ChevronUp size={16} /></>

@@ -176,7 +176,7 @@ function Blog() {
                                 <TableHead>
                                     <TableRow
                                         sx={{
-                                            backgroundColor: '#f9fafb',
+                                            backgroundColor: 'action.hover',
                                         }}
                                     >
                                         <TableCell>

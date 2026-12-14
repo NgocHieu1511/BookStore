@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Button, Spin, Tag, message } from "antd";
+import { App as AntdApp, Button, Spin, Tag } from "antd";
 import {
   ArrowLeft,
   Package,
@@ -14,6 +14,7 @@ import {
   ReceiptText,
   AlertCircle,
 } from "lucide-react";
+import AdminThemeToggle from "../../AdminThemeToggle";
 
 import { requestAdminPaymentDetail } from "../../../../config/paymentRequest";
 
@@ -86,6 +87,7 @@ function InfoRow({ icon: Icon, label, value }) {
 }
 
 function OrderDetailAdmin() {
+  const { message } = AntdApp.useApp();
   const { orderId } = useParams();
 
   const [order, setOrder] = useState(null);
@@ -132,11 +134,12 @@ useEffect(() => {
     return () => {
         active = false;
     };
-}, [orderId]);
+}, [orderId, message]);
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-100 flex items-center justify-center">
+      <div className="relative min-h-screen bg-gray-100 flex items-center justify-center">
+        <AdminThemeToggle className="absolute right-4 top-4 z-10" />
         <Spin size="large" tip="Đang tải chi tiết đơn hàng..." />
       </div>
     );
@@ -144,7 +147,8 @@ useEffect(() => {
 
   if (!order) {
     return (
-      <div className="min-h-screen bg-gray-100 p-6">
+      <div className="relative min-h-screen bg-gray-100 p-6">
+        <AdminThemeToggle className="absolute right-4 top-4 z-10" />
         <div className="max-w-3xl mx-auto bg-white rounded-xl p-8 text-center">
           <AlertCircle
             size={44}
@@ -211,6 +215,7 @@ useEffect(() => {
           <div className="flex items-center gap-3">
             <span className="text-gray-500">Trạng thái:</span>
             <Tag color={status.color}>{status.label}</Tag>
+            <AdminThemeToggle />
           </div>
         </div>
 

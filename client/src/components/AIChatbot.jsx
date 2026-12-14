@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Bot, Send, X } from "lucide-react";
+import { Bot, Send, Trash2, X } from "lucide-react";
 import { useStore } from "../hooks/useStore";
 import { requestAskChatbot } from "../config/chatbotRequest";
 
@@ -15,6 +15,12 @@ export default function AIChatbot() {
   const [value, setValue] = useState("");
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef(null);
+
+  const handleClearHistory = () => {
+    if (loading) return;
+    setMessages([GREETING]);
+    setValue("");
+  };
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -56,9 +62,26 @@ export default function AIChatbot() {
       <div className="fixed bottom-40 right-6 z-50 flex h-[480px] w-[360px] max-w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
           <header className="flex items-center justify-between bg-red-600 px-4 py-3 text-white">
             <h4 className="font-semibold">Trợ lý BookStore</h4>
-            <button type="button" onClick={() => setOpen(false)}>
-              <X size={20} />
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleClearHistory}
+                disabled={loading || messages.length <= 1}
+                aria-label="Xóa lịch sử trò chuyện"
+                title="Xóa lịch sử trò chuyện"
+                className="rounded p-1 transition-opacity hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Trash2 size={18} />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                aria-label="Đóng chatbot"
+                className="rounded p-1 hover:bg-red-700"
+              >
+                <X size={20} />
+              </button>
+            </div>
           </header>
 
           <main className="flex-1 space-y-3 overflow-y-auto bg-gray-50 p-4">

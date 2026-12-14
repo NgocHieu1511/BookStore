@@ -61,14 +61,25 @@ const rows = dataHeartProduct.map((item) =>
                 <TableContainer
                     component={Paper}
                     className="overflow-x-auto rounded-lg shadow-md"
+                    sx={{
+                        backgroundColor: 'var(--bk-surface-container-low)',
+                        color: 'var(--bk-on-surface)',
+                    }}
                 >
                     <Table
                         sx={{ minWidth: 650 }}
                         aria-label="favorite products table"
                     >
                         {/* Header của bảng */}
-                        <TableHead>
-                            <TableRow className="bg-gray-100">
+                        <TableHead
+                            sx={{
+                                '& .MuiTableCell-root': {
+                                    color: 'var(--bk-on-surface)',
+                                    borderColor: 'var(--bk-outline-variant)',
+                                },
+                            }}
+                        >
+                            <TableRow className="bg-gray-100 dark:bg-surface-container">
                                 <TableCell className="font-bold">
                                     Tên sản phẩm
                                 </TableCell>
@@ -92,18 +103,25 @@ const rows = dataHeartProduct.map((item) =>
                         </TableHead>
 
                         {/* Body của bảng */}
-                        <TableBody>
+                        <TableBody
+                            sx={{
+                                '& .MuiTableCell-root': {
+                                    borderColor: 'var(--bk-outline-variant)',
+                                },
+                            }}
+                        >
                             {rows.length > 0 ? (
                                 rows.map((row) => (
                                     <TableRow
                                         key={row.id}
-                                        className="transition-colors hover:bg-gray-50"
+                                        className="bg-white transition-colors hover:bg-gray-50 dark:bg-surface-container-low dark:hover:bg-surface-container-high"
                                     >
                                         {/* Tên sản phẩm */}
                                         <TableCell
                                             component="th"
                                             scope="row"
                                             className="max-w-[250px] font-medium text-gray-800"
+                                            sx={{ color: 'var(--bk-on-surface)' }}
                                         >
                                             {row.name}
                                         </TableCell>
@@ -120,7 +138,8 @@ const rows = dataHeartProduct.map((item) =>
                                         {/* Danh mục */}
                                         <TableCell
                                             align="center"
-                                            className="text-gray-600"
+                                            className="text-gray-600 dark:text-on-surface-variant"
+                                            sx={{ color: 'var(--bk-on-surface-variant)' }}
                                         >
                                             {row.category}
                                         </TableCell>
@@ -128,7 +147,8 @@ const rows = dataHeartProduct.map((item) =>
                                         {/* Giá sản phẩm */}
                                         <TableCell
                                             align="center"
-                                            className="whitespace-nowrap font-semibold text-red-600"
+                                            className="whitespace-nowrap font-semibold"
+                                            sx={{ color: 'var(--bk-primary)' }}
                                         >
                                             {row.price.toLocaleString('vi-VN')} VNĐ
                                         </TableCell>
@@ -158,7 +178,8 @@ const rows = dataHeartProduct.map((item) =>
                                     <TableCell
                                         colSpan={5}
                                         align="center"
-                                        className="py-10 text-gray-500"
+                                        className="py-10 text-gray-500 dark:text-on-surface-variant"
+                                        sx={{ color: 'var(--bk-on-surface-variant)' }}
                                     >
                                         Chưa có sản phẩm yêu thích
                                     </TableCell>

@@ -12,17 +12,17 @@ function RelatedProducts({ products = [] }) {
   }
 
   return (
-    <section className="mb-6 rounded-lg bg-white p-6 shadow-sm">
+    <section className="mb-6 rounded-lg bg-white p-6 shadow-sm dark:bg-surface-container-low">
 
       {/* Tiêu đề */}
       <div className="mb-5 flex items-center
-        justify-between border-b border-gray-100 pb-3">
+        justify-between border-b border-gray-100 pb-3 dark:border-outline-variant">
 
-        <h2 className="text-xl font-bold text-gray-900">
+        <h2 className="text-xl font-bold text-gray-900 dark:text-on-surface">
           Sản phẩm liên quan
         </h2>
 
-        <span className="text-sm text-gray-400">
+        <span className="text-sm text-gray-400 dark:text-on-surface-variant">
           {productList.length} sản phẩm
         </span>
       </div>
@@ -53,14 +53,14 @@ function RelatedProducts({ products = [] }) {
               onClick={() => navigate(`/product/${item._id}`)}
               className="group cursor-pointer overflow-hidden
                 rounded-lg border border-gray-100
-                transition hover:border-red-200
-                hover:shadow-md"
+                transition hover:border-red-200 dark:border-outline-variant
+                hover:shadow-md dark:border-outline-variant"
             >
 
               {/* Ảnh sản phẩm */}
               <div className="relative flex h-44
                 items-center justify-center
-                overflow-hidden bg-white p-3">
+                overflow-hidden bg-white p-3 dark:bg-surface-container-high">
 
                 {image ? (
                   <img
@@ -71,7 +71,7 @@ function RelatedProducts({ products = [] }) {
                       group-hover:scale-105"
                   />
                 ) : (
-                  <div className="text-sm text-gray-400">
+                  <div className="text-sm text-gray-400 dark:text-on-surface-variant">
                     Không có hình ảnh
                   </div>
                 )}
@@ -91,7 +91,7 @@ function RelatedProducts({ products = [] }) {
 
                 <h3 className="mb-2 line-clamp-2
                   min-h-10 text-sm font-medium
-                  text-gray-800 group-hover:text-[#c92127]">
+                  text-gray-800 group-hover:text-[#c92127] dark:text-on-surface">
                   {item.nameProduct}
                 </h3>
 
@@ -105,7 +105,7 @@ function RelatedProducts({ products = [] }) {
 
                   {oldPrice && (
                     <span className="text-xs text-gray-400
-                      line-through">
+                      line-through dark:text-on-surface-variant">
                       {oldPrice.toLocaleString("vi-VN")} đ
                     </span>
                   )}
@@ -120,11 +120,11 @@ function RelatedProducts({ products = [] }) {
                     className="text-yellow-400"
                   />
 
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-gray-500 dark:text-on-surface-variant">
                     {item.rating || 0}
                   </span>
 
-                  <span className="ml-auto text-xs text-gray-400">
+                  <span className="ml-auto text-xs text-gray-400 dark:text-on-surface-variant">
                     Đã bán {item.countBuy || 0}
                   </span>
                 </div>

@@ -4,7 +4,13 @@ import { getEffectiveDiscount } from "../utils/price";
 import useAddToCart from "../hooks/useAddToCart";
 
 const excerpt = (html = "", max = 110) => {
-  const t = String(html).replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+  let t = String(html).replace(/<[^>]*>/g, " ");
+  for (let i = 0; i < 3; i += 1) {
+    const decoded = new DOMParser().parseFromString(t, "text/html").body.textContent || "";
+    if (decoded === t) break;
+    t = decoded;
+  }
+  t = t.replace(/\s+/g, " ").trim();
   return t.length > max ? `${t.slice(0, max)}…` : t;
 };
 const money = (n) => `${Number(n || 0).toLocaleString("vi-VN")} ₫`;

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { getEffectiveDiscount } from "../utils/price";
 function ProductCard({ dataItem }) {
 
+const author = dataItem?.metadata?.author || dataItem?.author || dataItem?.authorProduct;
 
 // Phần trăm giảm giá
 // const discount = dataItem?.discountProduct || 0;
@@ -107,6 +108,11 @@ const soldPercent = Math.min((soldQuantity / 500) * 100, 100);
       >
         {dataItem?.nameProduct}
       </Link>
+      {author && (
+        <p className="line-clamp-1 text-xs text-on-surface-variant">
+          {author}
+        </p>
+      )}
 
      {/* =========================
     PRICE

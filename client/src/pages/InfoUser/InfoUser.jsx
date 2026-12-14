@@ -84,7 +84,7 @@ function InfoUser() {
     }, [location.pathname]);
 
     return (
-        <div className="min-h-screen w-full bg-gray-100">
+        <div className="min-h-screen w-full bg-gray-100 dark:bg-surface">
 
             {/* Header của website */}
             <header>
@@ -98,7 +98,7 @@ function InfoUser() {
                 <div className="w-full md:w-[280px] md:shrink-0">
 
                     {/* Thông tin người dùng */}
-                    <div className="flex items-center gap-4 rounded-lg bg-white p-4 text-gray-800 shadow-sm">
+                    <div className="flex items-center gap-4 rounded-lg bg-white p-4 text-gray-800 shadow-sm dark:bg-surface-container-low dark:text-on-surface">
 
                         {/* Ảnh đại diện */}
                         <img
@@ -109,7 +109,7 @@ function InfoUser() {
 
                         {/* Tên người dùng */}
                         <div className="flex min-w-0 flex-col">
-                            <p className="text-sm text-gray-500">
+                            <p className="text-sm text-gray-500 dark:text-on-surface-variant">
                                 Tài khoản của
                             </p>
 
@@ -120,7 +120,7 @@ function InfoUser() {
                     </div>
 
                     {/* Danh sách chức năng */}
-                    <div className="mt-4 rounded-lg bg-white p-2 shadow-sm">
+                    <div className="mt-4 rounded-lg bg-white p-2 shadow-sm dark:bg-surface-container-low">
 
                         <ul className="flex flex-col gap-1">
 
@@ -136,8 +136,8 @@ function InfoUser() {
                                     }}
                                     className={`flex cursor-pointer items-center gap-3 rounded-md px-4 py-3 text-sm transition-colors ${
                                         type === index
-                                            ? 'bg-red-50 font-semibold text-red-600'
-                                            : 'text-gray-700 hover:bg-gray-100'
+                                            ? 'bg-red-50 font-semibold text-red-600 dark:bg-surface-container-high dark:text-primary'
+                                            : 'text-gray-700 hover:bg-gray-100 dark:text-on-surface dark:hover:bg-surface-container-high'
                                     }`}
                                 >
                                     {/* Icon chức năng */}
@@ -156,7 +156,7 @@ function InfoUser() {
                 </div>
 
                 {/* Khu vực bên phải */}
-                <div className="min-h-[400px] w-full min-w-0 flex-1 rounded-lg bg-white p-4 text-gray-800 shadow-sm md:p-6">
+                <div className="min-h-[400px] w-full min-w-0 flex-1 rounded-lg bg-white p-4 text-gray-800 shadow-sm dark:bg-surface-container-low dark:text-on-surface md:p-6">
 
                     {/* Hiển thị component tương ứng với chức năng */}
                     {type === 0 ? (

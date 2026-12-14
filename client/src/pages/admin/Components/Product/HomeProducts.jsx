@@ -337,7 +337,7 @@ function HomeProducts() {
                             <table className="w-full min-w-[1050px] border-collapse text-left">
 
                                 <thead>
-                                    <tr className="border-b border-gray-200 bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    <tr className="border-b border-gray-200 bg-gray-50/80 text-xs font-semibold uppercase tracking-wider text-gray-500 dark:bg-surface-container-high">
 
                                         <th className="w-12 py-4 pl-5 pr-2">
                                             <Checkbox
@@ -399,7 +399,7 @@ function HomeProducts() {
                                     </tr>
                                 </thead>
 
-                                <tbody className="divide-y divide-gray-100 text-sm">
+                                <tbody className="divide-y divide-gray-100 text-sm dark:divide-outline-variant">
 
                                     {rows.length > 0 ? (
                                         rows.map((row) => {
@@ -409,9 +409,9 @@ function HomeProducts() {
                                             return (
                                                 <tr
                                                     key={row.id}
-                                                    className={`transition hover:bg-gray-50/80 ${
+                                                    className={`transition hover:bg-gray-50/80 dark:hover:bg-surface-container-high ${
                                                         isSelected
-                                                            ? 'bg-red-50/40'
+                                                            ? 'bg-red-50/40 dark:bg-primary-container'
                                                             : 'bg-white'
                                                     }`}
                                                 >
@@ -578,7 +578,7 @@ function HomeProducts() {
                         </div>
 
                         {/* FOOTER BẢNG */}
-                        <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 bg-gray-50/50 px-5 py-4 sm:flex-row">
+                        <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-200 bg-gray-50/50 px-5 py-4 sm:flex-row dark:bg-surface-container">
                             <p className="text-xs text-gray-500">
                                 Đang hiển thị{' '}
                                 <span className="font-semibold text-gray-700">

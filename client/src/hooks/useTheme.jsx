@@ -1,13 +1,13 @@
 import { useSyncExternalStore } from "react";
 const KEY = "bookstore_theme";
 const read = () => { try { return localStorage.getItem(KEY) === "dark"; } catch { return false; } };
-let isDark = read(), active = false;
+let isDark = read();
 const listeners = new Set();
 const emit = () => {
-  document.documentElement.classList.toggle("dark", active && isDark);
+  document.documentElement.classList.toggle("dark", isDark);
   listeners.forEach((f) => f());
 };
-export const setThemeActive = (v) => { active = v; emit(); };
+emit();
 export const toggleTheme = () => {
   isDark = !isDark;
   try { localStorage.setItem(KEY, isDark ? "dark" : "light"); } catch { /* bỏ qua */ }

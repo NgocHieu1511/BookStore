@@ -3,6 +3,7 @@ import { Search } from "lucide-react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import useDebounce from "../hooks/useDebounce";
 import { searchProducts } from "../config/productRequest";
+import { getEffectiveDiscount } from "../utils/price";
 import Highlight from "./Highlight";
 
 function SearchBox({ mobile = false }) {
@@ -65,17 +66,28 @@ function SearchBox({ mobile = false }) {
 
     {showDropdown && (
       <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest shadow-lg dark:bg-surface-container-high">
-        {hits.map((item) => (
-          <Link key={item._id} to={`/product/${item._id}`} onClick={() => setOpen(false)}
-            className="flex items-center gap-gutter-md px-gutter-md py-gutter-sm hover:bg-surface-container-low dark:hover:bg-surface-container-highest">
-            <img src={item.imagesProduct?.[1] || item.imagesProduct?.[0]} alt="" className="h-14 w-10 rounded-chip object-cover" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate font-title text-title-sm text-on-surface"><Highlight text={item._formatted?.nameProduct ?? item.nameProduct} /></p>
-              {item.author && <p className="truncate font-body text-body-sm text-on-surface-variant"><Highlight text={item._formatted?.author ?? item.author} /></p>}
-            </div>
-            <span className="shrink-0 font-num text-mono-md tabular-nums text-primary">{item.finalPrice?.toLocaleString("vi-VN")}đ</span>
-          </Link>
-        ))}
+        {hits.map((item) => {
+          const author = item.author || item.metadata?.author || item.authorProduct;
+          const sourcePrice = Number(item.priceProduct);
+          const fallbackPrice = Number.isFinite(sourcePrice)
+            ? Math.round(sourcePrice * (1 - getEffectiveDiscount(item) / 100))
+            : null;
+          const price = item.finalPrice ?? fallbackPrice;
+
+          return (
+            <Link key={item._id} to={`/product/${item._id}`} onClick={() => setOpen(false)}
+              className="flex items-center gap-gutter-md px-gutter-md py-gutter-sm hover:bg-surface-container-low dark:hover:bg-surface-container-highest">
+              <img src={item.imagesProduct?.[1] || item.imagesProduct?.[0]} alt="" className="h-14 w-10 rounded-chip object-cover" />
+              <div className="min-w-0 flex-1">
+                <p className="truncate font-title text-title-sm text-on-surface"><Highlight text={item._formatted?.nameProduct ?? item.nameProduct} /></p>
+                {author && <p className="truncate font-body text-body-sm text-on-surface-variant"><Highlight text={item._formatted?.author || author} /></p>}
+              </div>
+              <span className="shrink-0 font-num text-mono-md tabular-nums text-primary">
+                {price == null ? "Chưa có giá" : `${Number(price).toLocaleString("vi-VN")}đ`}
+              </span>
+            </Link>
+          );
+        })}
         <button onClick={submit}
           className="w-full border-t border-outline-variant px-gutter-md py-gutter-sm text-center font-label text-label-lg text-primary hover:bg-surface-container-low dark:hover:bg-surface-container-highest">
           Xem tất cả kết quả cho “{keyword.trim()}”

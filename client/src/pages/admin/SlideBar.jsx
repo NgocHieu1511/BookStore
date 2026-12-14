@@ -1,5 +1,6 @@
 
 import { House, FileText, MessageCircle, ShoppingCart, Layers, Tag, Users, BookOpen, Percent, Star, Warehouse } from "lucide-react";
+import AdminThemeToggle from "./AdminThemeToggle";
 
 function SlideBar({ setType, type }) {
   // Danh sách chức năng trong Sidebar
@@ -69,6 +70,7 @@ function SlideBar({ setType, type }) {
         <p className="mt-1 text-sm text-gray-500">
           Quản lý hệ thống
         </p>
+        <AdminThemeToggle className="mt-4 w-full justify-center" />
       </div>
 
       {/* Danh sách chức năng */}
@@ -85,7 +87,7 @@ function SlideBar({ setType, type }) {
                   onClick={() => onType(item.id)}
                   className={`flex w-full items-center gap-3 rounded-lg px-4 py-3 text-left text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? "bg-red-50 text-red-600"
+                      ? "bg-red-50 text-red-600 dark:bg-surface-container-high dark:text-primary"
                       : "text-gray-600 hover:bg-gray-100 hover:text-gray-900"
                   }`}
                 >
@@ -94,7 +96,7 @@ function SlideBar({ setType, type }) {
                     strokeWidth={isActive ? 2.5 : 2}
                     className={
                       isActive
-                        ? "shrink-0 text-red-600"
+                        ? "shrink-0 text-red-600 dark:text-primary"
                         : "shrink-0 text-gray-500"
                     }
                   />

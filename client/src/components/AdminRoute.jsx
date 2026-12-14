@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import cookie from 'js-cookie';
 import { useStore } from '../hooks/useStore';
+import AdminThemeProvider from '../pages/admin/AdminThemeProvider';
 
 function AdminRoute({ children }) {
     const { dataUser } = useStore();
@@ -22,7 +23,7 @@ function AdminRoute({ children }) {
     }
 
     // 4. Là admin -> cho vào
-    return children;
+    return <AdminThemeProvider>{children}</AdminThemeProvider>;
 }
 
 export default AdminRoute;

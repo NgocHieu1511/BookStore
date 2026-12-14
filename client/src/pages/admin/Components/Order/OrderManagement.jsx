@@ -1,19 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
+  App as AntdApp,
   Button,
   Input,
   Select,
   Space,
   Table,
   Tag,
-  message,
 } from "antd";
 import {
   Search,
   RefreshCw,
   Package,
 } from "lucide-react";
+import AdminThemeToggle from "../../AdminThemeToggle";
 
 import {
   requestAdminPaymentList,
@@ -57,6 +58,7 @@ const formatDate = (date) =>
     : "—";
 
 function OrderManagement() {
+  const { message } = AntdApp.useApp();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(false);
   const [updatingId, setUpdatingId] = useState(null);
@@ -302,20 +304,23 @@ function OrderManagement() {
             </p>
           </div>
 
-          <Button
-            icon={<RefreshCw size={16} />}
-            onClick={() =>
-              fetchOrders(
-                pagination.current,
-                pagination.pageSize,
-                searchText,
-                statusFilter
-              )
-            }
-            loading={loading}
-          >
-            Làm mới
-          </Button>
+          <div className="flex items-center gap-2">
+            <AdminThemeToggle />
+            <Button
+              icon={<RefreshCw size={16} />}
+              onClick={() =>
+                fetchOrders(
+                  pagination.current,
+                  pagination.pageSize,
+                  searchText,
+                  statusFilter
+                )
+              }
+              loading={loading}
+            >
+              Làm mới
+            </Button>
+          </div>
         </div>
 
         {/* Tìm kiếm và lọc */}

@@ -18,6 +18,7 @@ import BlogsPage from "../pages/BlogsPage";
 import DetailBlog from "../pages/DetailBlog";
 import NotFoundPage from "../pages/NotFoundPage";
 import AdminRoute from "../components/AdminRoute";
+import AdminThemeProvider from "../pages/admin/AdminThemeProvider";
 
 
 const routes = [
@@ -51,11 +52,11 @@ const routes = [
   },
   {
   path: "/admin/orders",
-  element: <OrderManagement />,
+    element: <AdminThemeProvider><OrderManagement /></AdminThemeProvider>,
 },
 {
   path: "/admin/orders/:orderId",
-  element: <OrderDetailAdmin />,
+    element: <AdminThemeProvider><OrderDetailAdmin /></AdminThemeProvider>,
 },
 
  // KHÁCH HÀNG: CHI TIẾT ĐƠN HÀNG

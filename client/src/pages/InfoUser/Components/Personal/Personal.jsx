@@ -15,6 +15,27 @@ import { useEffect, useState } from 'react';
 import { requestEditUser, requestChangePassword } from '../../../../config/userRequest';
 import { toast, ToastContainer } from 'react-toastify';
 
+const profileFieldSx = {
+    '& .MuiInputBase-input': {
+        color: 'var(--bk-on-surface)',
+    },
+    '& .MuiInputLabel-root': {
+        color: 'var(--bk-on-surface-variant)',
+    },
+    '& .MuiInputLabel-root.Mui-focused': {
+        color: 'var(--bk-primary)',
+    },
+    '& .MuiOutlinedInput-notchedOutline': {
+        borderColor: 'var(--bk-outline-variant)',
+    },
+    '& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline': {
+        borderColor: 'var(--bk-outline)',
+    },
+    '& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline': {
+        borderColor: 'var(--bk-primary)',
+    },
+};
+
 function Personal() {
     const { dataUser } = useStore();
     console.log('dataUser', dataUser);
@@ -266,6 +287,7 @@ const handleChangePassword = async (values) => {
                             fullWidth
                             label="Họ và tên"
                             variant="outlined"
+                            sx={profileFieldSx}
                             onChange={(e) =>
                                 setFullName(e.target.value)
                             }
@@ -276,6 +298,7 @@ const handleChangePassword = async (values) => {
     fullWidth
     label="Số điện thoại"
     variant="outlined"
+    sx={profileFieldSx}
     onChange={(e) => {
         const value = e.target.value.replace(/\D/g, '');
 

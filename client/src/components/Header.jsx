@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { Avatar, Dropdown, message } from "antd";
+import { Avatar, ConfigProvider, Dropdown, message, theme as antdTheme } from "antd";
 import { UserOutlined, DownOutlined } from "@ant-design/icons";
 import { BookOpen, ChevronDown, Heart, LayoutGrid, Moon, ShoppingBag, Sun, UserRound } from "lucide-react";
 import { useStore } from "../hooks/useStore";
@@ -24,7 +24,6 @@ function Header() {
   const [showAccount, setShowAccount] = useState(false);
   const catRef = useRef(null);
   const accountRef = useRef(null);
-  const isHome = pathname === "/";
   const cartCount = cart?.cart?.products?.length || 0;
 
   useEffect(() => {
@@ -79,13 +78,11 @@ function Header() {
             <Link to="/order" className="hidden hover:text-primary md:inline">Tra cứu đơn hàng</Link>
           </div>
           <div className="flex items-center gap-gutter-md">
-            {isHome && (
-              <button type="button" onClick={toggleTheme} aria-label="Chuyển giao diện sáng tối" aria-pressed={isDark}
-                className="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs text-on-surface hover:border-primary dark:bg-surface-container-high">
-                {isDark ? <Moon size={14} className="text-secondary" /> : <Sun size={14} className="text-secondary" />}
-                <span className="font-label text-label-md">{isDark ? "Tối" : "Sáng"}</span>
-              </button>
-            )}
+            <button type="button" onClick={toggleTheme} aria-label="Chuyển giao diện sáng tối" aria-pressed={isDark}
+              className="inline-flex items-center gap-gutter-xs rounded-full border border-outline-variant bg-surface-container-lowest px-gutter-sm py-gutter-xs text-on-surface hover:border-primary dark:bg-surface-container-high">
+              {isDark ? <Moon size={14} className="text-secondary" /> : <Sun size={14} className="text-secondary" />}
+              <span className="font-label text-label-md">{isDark ? "Tối" : "Sáng"}</span>
+            </button>
             <span className="font-label text-label-md text-on-surface-variant">VN | EN</span>
           </div>
         </div>
@@ -137,24 +134,31 @@ function Header() {
 
               <div ref={accountRef} className="relative">
                 {dataUser ? (
-                  <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={["click"]}
-                    popupRender={(menu) => (
-                      <div className="mt-1 min-w-[200px] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest shadow-xl dark:bg-surface-container-high">
-                        <div className="border-b border-outline-variant px-gutter-lg py-gutter-md">
-                          <p className="font-title text-title-sm text-on-surface">{dataUser.user?.fullName || "Người dùng"}</p>
-                          <p className="truncate font-body text-body-sm text-on-surface-variant">{dataUser.user?.email}</p>
+                  <ConfigProvider
+                    theme={{
+                      algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+                    }}
+                  >
+                    <Dropdown menu={{ items: userMenuItems }} placement="bottomRight" trigger={["click"]}
+                      popupRender={(menu) => (
+                        <div className="mt-1 min-w-[200px] overflow-hidden rounded-card border border-outline-variant bg-surface-container-lowest shadow-xl dark:bg-surface-container-high">
+                          <div className="border-b border-outline-variant px-gutter-lg py-gutter-md">
+                            <p className="font-title text-title-sm text-on-surface">{dataUser.user?.fullName || "Người dùng"}</p>
+                            <p className="truncate font-body text-body-sm text-on-surface-variant">{dataUser.user?.email}</p>
+                          </div>
+                          {menu}
                         </div>
-                        {menu}
+                      )}
+                    >
+                      <div className="flex cursor-pointer items-center gap-gutter-sm">
+                        <Avatar icon={<UserOutlined />} className="flex items-center justify-center bg-primary-container" size="large" src={dataUser?.user?.avatar || undefined} />
+                        <div className="hidden lg:block">
+                          <span className="font-label text-label-lg text-on-surface">{dataUser.user?.fullName || "Người dùng"}</span>
+                          <DownOutlined className="ml-1 text-xs text-on-surface-variant" />
+                        </div>
                       </div>
-                    )}>
-                    <div className="flex cursor-pointer items-center gap-gutter-sm">
-                      <Avatar icon={<UserOutlined />} className="flex items-center justify-center bg-primary-container" size="large" src={dataUser?.user?.avatar || undefined} />
-                      <div className="hidden lg:block">
-                        <span className="font-label text-label-lg text-on-surface">{dataUser.user?.fullName || "Người dùng"}</span>
-                        <DownOutlined className="ml-1 text-xs text-on-surface-variant" />
-                      </div>
-                    </div>
-                  </Dropdown>
+                    </Dropdown>
+                  </ConfigProvider>
                 ) : (
                   <>
                     <button type="button" onClick={() => setShowAccount((v) => !v)} aria-expanded={showAccount} className={actionBtn}>

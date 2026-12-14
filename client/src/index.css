@@ -88,3 +88,63 @@
 .bk-dots li button{width:8px;height:8px;padding:0;border-radius:9999px;background:rgb(255 255 255/.7);box-shadow:0 0 0 1px rgb(0 0 0/.15);font-size:0;transition:width .15s,background-color .15s}
 .bk-dots li button::before{display:none}
 .bk-dots li.slick-active button{width:22px;background:var(--bk-primary-container)}
+
+/* Keep older pages using Tailwind's fixed neutral palette in sync with the theme. */
+.dark body{background-color:var(--bk-surface);color:var(--bk-on-surface)}
+.dark [class~="bg-white"]:not([class*="dark:bg-"]){background-color:var(--bk-surface-container-low)}
+.dark [class~="bg-gray-50"]:not([class*="dark:bg-"]){background-color:var(--bk-surface-container-low)}
+.dark [class~="bg-gray-100"]:not([class*="dark:bg-"]){background-color:var(--bk-surface-container)}
+.dark [class~="bg-gray-200"]:not([class*="dark:bg-"]){background-color:var(--bk-surface-container-high)}
+.dark [class~="bg-gray-300"]:not([class*="dark:bg-"]){background-color:var(--bk-surface-container-highest)}
+
+.dark [class~="text-gray-900"]:not([class*="dark:text-"]),
+.dark [class~="text-gray-800"]:not([class*="dark:text-"]),
+.dark [class~="text-gray-700"]:not([class*="dark:text-"]){color:var(--bk-on-surface)}
+.dark [class~="text-gray-600"]:not([class*="dark:text-"]),
+.dark [class~="text-gray-500"]:not([class*="dark:text-"]),
+.dark [class~="text-gray-400"]:not([class*="dark:text-"]){color:var(--bk-on-surface-variant)}
+.dark [class~="text-gray-300"]:not([class*="dark:text-"]){color:var(--bk-outline)}
+
+.dark [class~="border-gray-100"]:not([class*="dark:border-"]),
+.dark [class~="border-gray-200"]:not([class*="dark:border-"]),
+.dark [class~="border-gray-300"]:not([class*="dark:border-"]){border-color:var(--bk-outline-variant)}
+
+.dark [class~="hover:bg-gray-50"]:not([class*="dark:hover:bg-"]):hover{background-color:var(--bk-surface-container-high)}
+.dark [class~="hover:bg-gray-100"]:not([class*="dark:hover:bg-"]):hover{background-color:var(--bk-surface-container-high)}
+.dark [class~="hover:bg-gray-200"]:not([class*="dark:hover:bg-"]):hover{background-color:var(--bk-surface-container-highest)}
+
+.dark [class~="bg-[#f2f4f5]"],
+.dark [class~="bg-[#F2F4F5]"],
+.dark [class~="bg-[#f0f2f5]"],
+.dark [class~="bg-[#f0f0f0]"],
+.dark [class~="bg-[#f8fafb]"],
+.dark [class~="bg-[#FFF8F6]"],
+.dark [class~="bg-[#fcf4f4]"]{background-color:var(--bk-surface)}
+.dark [class~="text-[#191c1d]"],
+.dark [class~="text-[#333]"],
+.dark [class~="text-[#302522]"]{color:var(--bk-on-surface)}
+
+.dark .admin-theme [class~="bg-[#FFF0EE]"],
+.dark .admin-theme [class~="bg-[#EFF9F8]"]{background-color:var(--bk-surface-container-high)}
+.dark .admin-theme [class~="bg-[#FFF0D8]"]{background-color:var(--bk-secondary-container)}
+.dark .admin-theme [class~="bg-[#DFF4FF]"]{background-color:var(--bk-tertiary-container)}
+.dark .admin-theme [class~="bg-[#FFDAD6]"]{background-color:var(--bk-primary-container)}
+.dark .admin-theme [class~="border-[#E0BFB9]"],
+.dark .admin-theme [class~="border-[#FFDAD6]"],
+.dark .admin-theme [class~="border-[#B5D8D9]"]{border-color:var(--bk-outline-variant)}
+.dark .admin-theme [class~="text-[#251816]"],
+.dark .admin-theme [class~="text-[#302522]"]{color:var(--bk-on-surface)}
+.dark .admin-theme [class~="text-[#59413D]"],
+.dark .admin-theme [class~="text-[#806762]"],
+.dark .admin-theme [class~="text-[#8C716C]"]{color:var(--bk-on-surface-variant)}
+.dark .admin-theme [class~="text-[#A02918]"],
+.dark .admin-theme [class~="text-[#c92127]"],
+.dark .admin-theme [class~="text-[#BA1A1A]"]{color:var(--bk-primary)}
+.dark .admin-theme [class~="text-[#93000A]"]{color:var(--bk-on-primary-container)}
+.dark .admin-theme [class~="text-[#904D00]"]{color:var(--bk-on-secondary-container)}
+.dark .admin-theme [class~="text-[#005D76]"]{color:var(--bk-on-tertiary-container)}
+.dark .admin-theme [class~="hover:bg-[#FFF0EE]"]:hover,
+.dark .admin-theme [class~="hover:bg-[#FFF8F6]"]:hover{background-color:var(--bk-surface-container-high)}
+.dark .admin-theme .ant-input::placeholder,
+.dark .admin-theme .ant-select-selection-placeholder,
+.dark .admin-theme .ant-empty-description{color:var(--bk-on-surface-variant);opacity:1}

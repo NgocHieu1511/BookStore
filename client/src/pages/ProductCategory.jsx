@@ -452,7 +452,7 @@ function ProductCategory() {
                     Khám phá bộ sưu tập
                   </p>
 
-                  <h1 className="font-serif text-2xl font-bold text-[#4b2923] md:text-3xl">
+                  <h1 className="font-headline text-2xl font-bold tracking-normal text-[#4b2923] md:text-3xl">
                     {currentCategory?.nameCategory || "Sản phẩm"}
                   </h1>
                 </div>
