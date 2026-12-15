@@ -31,7 +31,7 @@ const cloudinary = require("../config/Cloudinary");
 const getPublicId = require("../utils/getPublicId");
 const searchAddress = require("../utils/searchAddress");
 const SendMailForgotPassword = require("../utils/mailForgotPassword");
-const SendMailVerifyAccount = require("../utils/mailVerifyAccount");
+const SendMailVerifyAccount = require("../utils/Mailverifyaccount");
 
 require("dotenv").config();
 
