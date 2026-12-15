@@ -17,7 +17,7 @@ import {
   ChevronUp,
 } from "lucide-react";
 import { useStore } from "../../hooks/useStore";
-import { requestAddToCart } from "../../config/CartRequest";
+import { requestAddToCart } from "../../config/cartRequest";
 import { message } from "antd";
 import CustomerReviews from "./components/CustomerReviews";
 import RelatedProducts from "./components/RelatedProducts";

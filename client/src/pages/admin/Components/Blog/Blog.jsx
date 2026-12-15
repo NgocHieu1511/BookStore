@@ -1,7 +1,7 @@
 
 import Button from '@mui/material/Button';
 
-import AddBlog from './Components/AddBlog/AddBlog';
+import AddBlog from './components/AddBlog/AddBlog';
 
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';

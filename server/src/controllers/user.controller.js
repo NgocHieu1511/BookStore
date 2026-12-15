@@ -134,13 +134,13 @@ const hashToken = (token) => crypto.createHash("sha256").update(token).digest("h
 const cookieOptions = (maxAge, httpOnly = true) => ({
   httpOnly,
   secure: IS_PROD, // dev (http://localhost) thì tắt, production (https) thì bật
-  sameSite: "strict",
+  sameSite: IS_PROD ? "none" : "strict",
   maxAge,
 });
 const clearOptions = (httpOnly = true) => ({
   httpOnly,
   secure: IS_PROD,
-  sameSite: "strict",
+  sameSite: IS_PROD ? "none" : "strict",
 });
 
 /**

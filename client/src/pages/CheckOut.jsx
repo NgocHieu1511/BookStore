@@ -15,7 +15,7 @@ import {
   Zap,
 } from "lucide-react";
 import { useStore } from "../hooks/useStore";
-import { requestUpdateInfoCart } from "../config/CartRequest";
+import { requestUpdateInfoCart } from "../config/cartRequest";
 import { requestPayment } from "../config/paymentRequest";
 
 const Checkout = () => {

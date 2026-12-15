@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import OrderProcessing from './Components/orderProcessing';
+import OrderProcessing from './components/orderProcessing';
 import { ToastContainer } from 'react-toastify';
 
 const listHeader = [

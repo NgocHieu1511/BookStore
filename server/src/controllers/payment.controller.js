@@ -183,7 +183,7 @@ class PaymentController {
         vnp_TxnRef: `${findCartUser.userId} + ${generatePayID()}`,
         vnp_OrderInfo: `Thanh toan don hang ${findCartUser.userId}`,
         vnp_OrderType: ProductCode.Other,
-        vnp_ReturnUrl: `http://localhost:3000/api/payment/vnpay-callback`,
+        vnp_ReturnUrl: `${process.env.SERVER_URL}/api/payment/vnpay-callback`,
         vnp_Locale: VnpLocale.VN,
         vnp_CreateDate: dateFormat(new Date()),
         vnp_ExpireDate: dateFormat(tomorrow),
@@ -198,8 +198,8 @@ class PaymentController {
       const orderId = partnerCode + new Date().getTime();
       const requestId = orderId;
       const orderInfo = `Thanh toan don hang ${findCartUser.userId}`;
-      const redirectUrl = "http://localhost:3000/api/payment/momo-callback";
-      const ipnUrl = "http://localhost:3000/api/payment/momo-callback";
+      const redirectUrl = `${process.env.SERVER_URL}/api/payment/momo-callback`;
+      const ipnUrl = `${process.env.SERVER_URL}/api/payment/momo-callback`;
       const requestType = "payWithMethod";
       const amount = Number(
         findCartUser.couponId

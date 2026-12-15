@@ -20,7 +20,7 @@ import {
   requestApplyCounpon,
   requestDeleteProductCart,
   requestUpdateQuantity,
-} from "../config/CartRequest";
+} from "../config/cartRequest";
 import { message } from "antd";
 import { Link, useNavigate } from "react-router-dom";
 import  Footer  from "../components/Footer";
