@@ -1,6 +1,7 @@
 
 import { useNavigate } from "react-router-dom";
 import { Star } from "lucide-react";
+import { getEffectiveDiscount } from "../../../utils/price";
 
 function RelatedProducts({ products = [] }) {
   const navigate = useNavigate();
@@ -38,14 +39,13 @@ function RelatedProducts({ products = [] }) {
 
           const image = images[0];
 
-          const price = Number(item.priceProduct || 0);
-
-          const discount = Number(item.discountProduct || 0);
-
-          const oldPrice =
+          const originalPrice = Number(item.priceProduct || 0);
+          const discount = getEffectiveDiscount(item);
+          const price =
             discount > 0
-              ? Math.round(price / (1 - discount / 100))
-              : null;
+              ? Math.round(originalPrice * (1 - discount / 100))
+              : originalPrice;
+          const oldPrice = discount > 0 ? originalPrice : null;
 
           return (
             <div

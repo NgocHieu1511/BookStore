@@ -36,6 +36,47 @@ class CouponController {
   }
   //CHỨC NĂNG LẤY DANH SÁCH MÃ GIẢM GIÁ
   async getAllCoupon(req, res) {
+    if (req.query.page !== undefined) {
+      const page = Math.max(parseInt(req.query.page) || 1, 1);
+      const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
+      const search = String(req.query.search || "").trim();
+      const status = String(req.query.status || "all");
+      const filter = {};
+      const now = new Date();
+
+      if (search) {
+        filter.nameCoupon = {
+          $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+          $options: "i",
+        };
+      }
+      if (status === "active") {
+        filter.startDate = { $lte: now };
+        filter.endDate = { $gte: now };
+        filter.quantity = { $gt: 0 };
+      } else if (status === "expired") {
+        filter.endDate = { $lt: now };
+      }
+
+      const [coupons, total] = await Promise.all([
+        couponModel.find(filter).sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
+        couponModel.countDocuments(filter),
+      ]);
+
+      return new OK({
+        message: "Lấy danh sách mã giảm giá thành công",
+        metadata: {
+          coupons,
+          pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.ceil(total / limit),
+          },
+        },
+      }).send(res);
+    }
+
     const coupons = await couponModel.find();
     return new OK({
       message: "Lấy danh sách mã giảm giá thành công",

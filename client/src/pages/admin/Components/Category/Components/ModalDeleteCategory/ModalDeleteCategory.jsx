@@ -19,7 +19,7 @@ function ModalDeleteCategory({
     const handleDeleteCategory = async () => {
         try {
             const res = await deleteCategory(
-                dataOneCategory.id
+                dataOneCategory._id
             );
 
             handleClose();

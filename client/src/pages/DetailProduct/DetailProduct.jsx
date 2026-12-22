@@ -21,8 +21,10 @@ import { requestAddToCart } from "../../config/cartRequest";
 import { message } from "antd";
 import CustomerReviews from "./components/CustomerReviews";
 import RelatedProducts from "./components/RelatedProducts";
+import { getEffectiveDiscount } from "../../utils/price";
 const DESC_MAX_HEIGHT = 300;
 function DetailProduct() {
+  
   const { id } = useParams();
   const navigate = useNavigate();
   const [product, setProduct] = useState(null);
@@ -160,10 +162,13 @@ useEffect(() => {
     : [];
 
   const name = product?.nameProduct || "Chưa có tên";
-
-  const price = Number(product?.priceProduct || 0);
-
-  const discount = Number(product?.discountProduct || 0);
+  const originalPrice = Number(product?.priceProduct || 0);
+  // Dùng chung hàm với các card: bỏ qua giảm giá đã hết hạn
+  const discount = getEffectiveDiscount(product || {});
+  const price =
+    discount > 0
+      ? Math.round(originalPrice * (1 - discount / 100))
+      : originalPrice;
 
   const stock = Number(product?.stockProduct || 0);
 
@@ -174,8 +179,8 @@ useEffect(() => {
   const metadata = product?.metadata || {};
 
   // Giá gốc trước khi giảm
-  const oldPrice =
-    discount > 0 ? Math.round(price / (1 - discount / 100)) : null;
+   // Giá gốc chỉ hiện khi đang có giảm giá
+  const oldPrice = discount > 0 ? originalPrice : null;
 
   // ==============================
   // TĂNG GIẢM SỐ LƯỢNG

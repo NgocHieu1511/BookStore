@@ -74,6 +74,36 @@ class BlogsController {
     // Lấy danh sách bài viết
   async getAllBlogs(req, res) {
     try {
+          if (req.query.page !== undefined) {
+              const page = Math.max(parseInt(req.query.page) || 1, 1);
+              const limit = Math.min(Math.max(parseInt(req.query.limit) || 10, 1), 50);
+              const search = String(req.query.search || "").trim();
+              const sort = String(req.query.sort || "newest");
+              const filter = search
+                  ? { nameBlog: { $regex: search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), $options: "i" } }
+                  : {};
+
+              const sortBy =
+                  sort === "oldest"
+                      ? { createdAt: 1, _id: 1 }
+                      : sort === "title-asc"
+                          ? { nameBlog: 1, _id: 1 }
+                          : { createdAt: -1, _id: -1 };
+
+              const [blogs, total] = await Promise.all([
+                  modelBlogs.find(filter).sort(sortBy).skip((page - 1) * limit).limit(limit),
+                  modelBlogs.countDocuments(filter),
+              ]);
+
+              return res.status(200).json({
+                  message: "Lấy danh sách Blog thành công",
+                  metadata: {
+                      blogs,
+                      pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
+                  },
+              });
+          }
+
         const limit = Math.min(Number(req.query.limit) || 0, 50);
 
         let query = modelBlogs.find().sort({ createdAt: -1 });

@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 const productModel = require("../models/product.model");
 const { client, PRODUCT_INDEX } = require("../config/meiliSearch");
-const { getEffectiveDiscount } = require("../utils/price");
+const { getEffectiveDiscount, getFinalPrice } = require("../utils/price");
 require("../models/category.model"); 
 const index = () => client.index(PRODUCT_INDEX);
 
@@ -94,16 +94,39 @@ async function searchProducts({ q, page, limit, categoryId, sort, minPrice, maxP
 }
 
 // Dự phòng khi Meilisearch bị tắt: tìm tạm bằng regex trên Mongo
-async function fallbackSearch({ q, page, limit }) {
-  const safe = String(q || "").trim().slice(0, 100)
-    .replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const cond = safe ? { nameProduct: { $regex: safe, $options: "i" } } : {};
+async function fallbackSearch({ q, page, limit, minPrice, maxPrice }) {
+  const query = String(q || "").trim().slice(0, 100).toLowerCase();
   const l = Math.min(50, Math.max(1, Number(limit) || 20));
   const p = Math.max(1, Number(page) || 1);
-  const [hits, total] = await Promise.all([
-    productModel.find(cond).skip((p - 1) * l).limit(l).lean(),
-    productModel.countDocuments(cond),
-  ]);
+  const documents = await productModel
+    .find()
+    .populate("categoryProduct", "nameCategory")
+    .lean();
+  const min = minPrice !== undefined && minPrice !== "" ? Number(minPrice) : undefined;
+  const max = maxPrice !== undefined && maxPrice !== "" ? Number(maxPrice) : undefined;
+  const filtered = documents
+    .map((product) => ({
+      ...product,
+      discountProduct: getEffectiveDiscount(product),
+      finalPrice: getFinalPrice(product),
+    }))
+    .filter((product) => {
+      if (query) {
+        const searchable = [
+          product.nameProduct,
+          product.descriptionProduct,
+          product.metadata?.author,
+          product.metadata?.publishingHouse,
+          product.metadata?.company,
+          product.categoryProduct?.nameCategory,
+        ].filter(Boolean).join(" ").toLowerCase();
+        if (!searchable.includes(query)) return false;
+      }
+      return (!Number.isFinite(min) || product.finalPrice >= min) &&
+        (!Number.isFinite(max) || product.finalPrice <= max);
+    });
+  const total = filtered.length;
+  const hits = filtered.slice((p - 1) * l, p * l);
   return { hits, total, totalPages: Math.ceil(total / l), page: p };
 }
 

@@ -44,6 +44,48 @@ const toKeywords = (question) =>
     .filter((w) => w && !STOP_WORDS.has(w))
     .join(" ");
 
+const parseVietnameseNumber = (raw) => {
+  const value = raw.replace(/\./g, "").replace(/,/g, ".");
+  return Number(value);
+};
+
+function parsePriceConstraints(question) {
+  const text = question.normalize("NFC").toLowerCase();
+  let minPrice;
+  let maxPrice;
+
+  const amount = String.raw`(?:\d+(?:[.,]\d+)?)\s*(?:nghìn|ngàn|k|triệu|tr)?`;
+  const underMatch = text.match(new RegExp(`(?:dưới|<=|bé hơn|ít hơn)\\s*(${amount})`, "u"));
+  const overMatch = text.match(new RegExp(`(?:trên|>=|lớn hơn|nhiều hơn|từ)\\s*(${amount})`, "u"));
+
+  const toVnd = (raw) => {
+    const match = raw.match(/(\d+(?:[.,]\d+)?)\s*(nghìn|ngàn|k|triệu|tr)?/u);
+    if (!match) return undefined;
+    let value = parseVietnameseNumber(match[1]);
+    if (/(triệu|tr)/u.test(match[2] || "")) value *= 1000000;
+    else if (/(nghìn|ngàn|k)/u.test(match[2] || "")) value *= 1000;
+    return value;
+  };
+
+  if (underMatch) maxPrice = toVnd(underMatch[1]);
+  if (overMatch) minPrice = toVnd(overMatch[1]);
+  return { minPrice, maxPrice };
+}
+
+function removePriceConstraints(question) {
+  return question
+    .normalize("NFC")
+    .replace(/(?:dưới|<=|bé hơn|ít hơn|trên|>=|lớn hơn|nhiều hơn|từ)\s*(?:\d+(?:[.,]\d+)?)\s*(?:nghìn|ngàn|k|triệu|tr)?/giu, " ")
+    .replace(/\b(?:rẻ|đắt)\b/giu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const isProductQuestion = (question) =>
+  /sách|cuốn|quyển|tác giả|giá|tìm|gợi ý|mua|kinh tế|văn học|tiểu thuyết|truyện/u.test(
+    question.normalize("NFC").toLowerCase(),
+  );
+
 async function search(params) {
   try {
     return await productSearch.searchProducts(params);
@@ -54,13 +96,27 @@ async function search(params) {
 }
 
 async function findProducts(question) {
-  const q = toKeywords(question);
+  const constraints = parsePriceConstraints(question);
+  const q = toKeywords(removePriceConstraints(question));
   if (q) {
-    const res = await search({ q, page: 1, limit: 5 });
-    if (res.hits.length) return { products: res.hits.map(normalize), matched: true };
+    const res = await search({ q, page: 1, limit: 5, ...constraints });
+    const products = res.hits
+      .map(normalize)
+      .filter((p) =>
+        (constraints.minPrice === undefined || p.finalPrice >= constraints.minPrice) &&
+        (constraints.maxPrice === undefined || p.finalPrice <= constraints.maxPrice));
+    if (products.length) return { products, matched: true, constraints };
   }
-  const res = await search({ q: "", page: 1, limit: 5, sort: "bestseller" });
-  return { products: res.hits.map(normalize), matched: false };
+  const res = await search({ q: "", page: 1, limit: 5, sort: "bestseller", ...constraints });
+  const products = res.hits
+    .map(normalize)
+    .filter((p) =>
+      (constraints.minPrice === undefined || p.finalPrice >= constraints.minPrice) &&
+      (constraints.maxPrice === undefined || p.finalPrice <= constraints.maxPrice));
+  if (!q && (constraints.minPrice !== undefined || constraints.maxPrice !== undefined) && products.length) {
+    return { products, matched: true, constraints };
+  }
+  return { products, matched: false, constraints };
 }
 
 const clean = (s) => s.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
@@ -115,7 +171,27 @@ async function callOllama(messages) {
 }
 
 async function askChatbot({ question, history = [] }) {
-  const { products, matched } = await findProducts(question);
+  if (isProductQuestion(question)) {
+    const { products, matched, constraints } = await findProducts(question);
+    if (!matched || !products.length) {
+      const range = constraints.maxPrice !== undefined
+        ? ` dưới ${vnd(constraints.maxPrice)}`
+        : constraints.minPrice !== undefined
+          ? ` từ ${vnd(constraints.minPrice)}`
+          : "";
+      return {
+        answer: `Mình chưa tìm thấy sách phù hợp${range}. Bạn thử đổi từ khóa hoặc điều kiện giá nhé.`,
+        products: [],
+      };
+    }
+
+    const answer = `Mình tìm thấy ${products.length} cuốn phù hợp:\n${products.slice(0, 3).map((p, i) =>
+      `${i + 1}. ${p.name}${p.author ? ` - ${p.author}` : ""} - ${vnd(p.finalPrice)}`
+    ).join("\n")}`;
+    return { answer, products: products.slice(0, 3) };
+  }
+
+  const { products } = await findProducts(question);
   const context = products
     .map(
       (p, i) =>
@@ -124,9 +200,7 @@ async function askChatbot({ question, history = [] }) {
     )
     .join("\n");
 
-  const label = matched
-    ? "Sách tìm được theo câu hỏi"
-    : "Không tìm thấy sách khớp câu hỏi. Sách bán chạy (chỉ giới thiệu nếu khách muốn gợi ý)";
+  const label = "Sách bán chạy (chỉ giới thiệu nếu khách muốn gợi ý)";
 
   const messages = [
     { role: "system", content: SYSTEM },

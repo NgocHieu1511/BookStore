@@ -1,5 +1,6 @@
 
-import { ToastContainer, toast } from 'react-toastify';
+import dayjs from 'dayjs';
+import { toast } from 'react-toastify';
 import { Button, TextField } from '@mui/material';
 import { useState } from 'react';
 
@@ -8,15 +9,15 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { DateField } from '@mui/x-date-pickers/DateField';
 
-import { createCoupon } from '../../../../../config/couponRequest';
+import { createCoupon, updateCoupon } from '../../../../../config/couponRequest';
 
-function AddCoupon() {
-    const [nameCoupon, setNameCoupon] = useState('');
-    const [startDate, setStartDate] = useState(null);
-    const [endDate, setEndDate] = useState(null);
-    const [discount, setDiscount] = useState('');
-    const [quantity, setQuantity] = useState('');
-    const [minPrice, setMinPrice] = useState('');
+function AddCoupon({ coupon, onSaved }) {
+    const [nameCoupon, setNameCoupon] = useState(coupon?.nameCoupon ?? '');
+    const [startDate, setStartDate] = useState(coupon?.startDate ? dayjs(coupon.startDate) : null);
+    const [endDate, setEndDate] = useState(coupon?.endDate ? dayjs(coupon.endDate) : null);
+    const [discount, setDiscount] = useState(coupon?.discount ?? '');
+    const [quantity, setQuantity] = useState(coupon?.quantity ?? '');
+    const [minPrice, setMinPrice] = useState(coupon?.minPrice ?? '');
     const [loading, setLoading] = useState(false);
 
     // Xử lý ngày bắt đầu
@@ -53,7 +54,7 @@ function AddCoupon() {
         if (
             quantity === '' ||
             !Number.isInteger(Number(quantity)) ||
-            Number(quantity) <= 0
+            Number(quantity) < (coupon ? 0 : 1)
         ) {
             toast.error('Số lượng mã giảm giá phải là số nguyên lớn hơn 0');
             return;
@@ -91,17 +92,13 @@ function AddCoupon() {
         try {
             setLoading(true);
 
-            const res = await createCoupon(data);
+            const res = coupon
+                ? await updateCoupon(coupon._id, data)
+                : await createCoupon(data);
 
             toast.success(res.message || 'Tạo mã giảm giá thành công');
 
-            // Reset form
-            setNameCoupon('');
-            setStartDate(null);
-            setEndDate(null);
-            setDiscount('');
-            setQuantity('');
-            setMinPrice('');
+            onSaved?.();
         } catch (error) {
             toast.error(
                 error.response?.data?.message ||
@@ -132,16 +129,14 @@ function AddCoupon() {
 
     return (
         <div className="min-h-screen bg-gray-50 p-4 md:p-8">
-            <ToastContainer position="top-right" autoClose={3000} />
-
             <main className="mx-auto max-w-3xl">
                 <div className="mb-6">
                     <h1 className="text-2xl font-bold text-gray-800">
-                        Tạo mã giảm giá
+                        {coupon ? 'Sửa mã giảm giá' : 'Tạo mã giảm giá'}
                     </h1>
 
                     <p className="mt-2 text-sm text-gray-500">
-                        Nhập thông tin để tạo chương trình khuyến mãi mới.
+                        Nhập thông tin chương trình khuyến mãi.
                     </p>
                 </div>
 
@@ -252,7 +247,7 @@ function AddCoupon() {
                                 },
                             }}
                         >
-                            {loading ? 'Đang tạo mã...' : 'Tạo mã giảm giá'}
+                            {loading ? 'Đang lưu...' : coupon ? 'Lưu thay đổi' : 'Tạo mã giảm giá'}
                         </Button>
                     </div>
                 </div>

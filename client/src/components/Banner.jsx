@@ -1,5 +1,6 @@
 
 import { Link } from "react-router-dom";
+import vnpayLogo from "../assets/vnpay-logo.png";
 import {
   ArrowRight,
   Bookmark,
@@ -237,23 +238,25 @@ function Banner({ covers = [], feedbackSummary = {} }) {
             </div>
 
             {/* PROMOTION FLOATING CARD */}
-            <div className="absolute -bottom-5 right-3 z-40 flex items-center gap-3 rounded-[22px] border border-[#ded8d0] bg-white px-4 py-3 shadow-[0_15px_35px_rgba(0,0,0,0.12)] sm:right-6 sm:px-5">
+            <div className="absolute -bottom-5 right-3 z-40 flex items-center gap-3 rounded-[22px] border border-[#ded8d0] bg-white px-4 py-3 shadow-[0_15px_35px_rgba(0,0,0,0.12)] dark:border-outline-variant dark:bg-surface-container-lowest dark:shadow-none sm:right-6 sm:px-5">
 
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ff623d] text-2xl font-bold text-white shadow-sm">
-                S
-              </span>
+              <img
+                src={vnpayLogo}
+                alt="VNPay"
+                className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-1 shadow-sm"
+              />
 
               <div>
                 <p className="font-label text-xs font-bold uppercase tracking-wide text-[#ff5035] sm:text-sm">
                   Ưu đãi đặc biệt
                 </p>
 
-                <p className="whitespace-nowrap text-sm text-[#30251f] sm:text-base">
+                <p className="whitespace-nowrap text-sm text-[#30251f] dark:text-on-surface sm:text-base">
                   Giảm ngay{" "}
                   <strong className="font-extrabold">
                     50k
                   </strong>{" "}
-                  qua ShopeePay
+                  qua VNPay
                 </p>
               </div>
 

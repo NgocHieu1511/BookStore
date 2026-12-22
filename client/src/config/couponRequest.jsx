@@ -4,8 +4,8 @@ import request from "./request";
 const apiCoupon = "/api/coupon";
 
 // Lấy danh sách coupon
-export const listCoupon = async () => {
-  const res = await request.get(`${apiCoupon}/list`);
+export const listCoupon = async (params) => {
+  const res = await request.get(`${apiCoupon}/list`, params ? { params } : undefined);
   return res.data;
 };
 

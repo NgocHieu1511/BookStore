@@ -23,7 +23,7 @@ export default function ModalDelete({
     // Xóa mã giảm giá
     const handleDeleteDiscount = async () => {
         try {
-            const res = await deleteCoupon(dataOneDiscount.id);
+            const res = await deleteCoupon(dataOneDiscount._id);
 
             toast.success(res.message);
             handleClose();
@@ -53,7 +53,7 @@ export default function ModalDelete({
                     component="h2"
                     className="font-semibold text-gray-900"
                 >
-                    Xóa mã giảm giá: {dataOneDiscount.name}
+                    Xóa mã giảm giá: {dataOneDiscount.nameCoupon}
                 </Typography>
 
                 {/* Nội dung xác nhận */}

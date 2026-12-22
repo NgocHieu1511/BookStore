@@ -18,6 +18,15 @@ const storage = multer.diskStorage({
 });
 
 const upload = multer({ storage: storage });
+const { BadRequestError } = require("../core/error.response");
+const importUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) =>
+    /\.(xlsx|csv|json|xml)$/i.test(file.originalname)
+      ? cb(null, true)
+      : cb(new BadRequestError("Chỉ hỗ trợ file .xlsx, .csv, .json, .xml")),
+});
 const { AsyncHandler } = require("../auth/checkAuth");
 
 const { authAdmin } = require("../middleware/authUser");
@@ -30,6 +39,14 @@ router.post(
   AsyncHandler(categoryController.createCategory),
 );
 router.get("/list", AsyncHandler(categoryController.getAllCategory));
+router.get("/export", authAdmin, AsyncHandler(categoryController.exportCategories));
+router.get("/import-template", authAdmin, AsyncHandler(categoryController.importTemplate));
+router.post(
+  "/import",
+  authAdmin,
+  importUpload.single("file"),
+  AsyncHandler(categoryController.importCategories),
+);
 router.put(
   "/update/:id",
   authAdmin,
@@ -40,6 +57,11 @@ router.delete(
   "/delete/:id",
   authAdmin,
   AsyncHandler(categoryController.deleteCategory),
+);
+router.post(
+  "/delete-many",
+  authAdmin,
+  AsyncHandler(categoryController.deleteManyCategory),
 );
 
 module.exports = router;

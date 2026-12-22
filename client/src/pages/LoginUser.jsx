@@ -74,18 +74,16 @@ function LoginUser() {
     const response = await requestLogin(loginData);
 
     // Lấy thông tin người dùng từ response
-    const user = response?.user || response?.data?.user;
+    const user = response?.metadata?.user || response?.user;
 
     message.success("Đăng nhập thành công!");
 
-    // Điều hướng theo quyền tài khoản
-    setTimeout(() => {
-      if (user?.isAdmin === true) {
-        navigate("/admin");
-      } else {
-        navigate("/");
-      }
-    }, 500);
+    if (user?.isAdmin === true) {
+      window.location.replace("/admin");
+      return;
+    }
+
+    navigate("/");
 
   } catch (error) {
     message.error(
@@ -99,12 +97,14 @@ function LoginUser() {
   const handleGoogleSuccess = async (credentialResponse) => {
   try {
     setLoading(true);
-    await requestLoginGoogle(credentialResponse.credential);
+    const response = await requestLoginGoogle(credentialResponse.credential);
+    const user = response?.metadata?.user || response?.user;
     message.success("Đăng nhập thành công!");
-    setTimeout(() => {
-      navigate("/");
-      window.location.reload();
-    }, 1000);
+    if (user?.isAdmin === true) {
+      window.location.replace("/admin");
+      return;
+    }
+    window.location.replace("/");
   } catch (error) {
     message.error(error.response?.data?.message || "Đăng nhập Google thất bại!");
   } finally {
