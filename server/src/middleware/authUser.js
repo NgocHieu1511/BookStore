@@ -50,4 +50,19 @@ const authAdmin = async (req, res, next) => {
     next(error); // Đừng throw lỗi mới, để thấy lỗi gốc
   }
 };
-module.exports = { authUser, authAdmin };
+const optionalAuthUser = async (req, res, next) => {
+  try {
+    const accessToken = req.cookies?.accessToken;
+    if (!accessToken) {
+      req.user = null;
+      return next();
+    }
+    const decoded = await verifyToken(accessToken);
+    req.user = decoded?.id || null;
+  } catch (error) {
+    req.user = null;
+  }
+  return next();
+};
+
+module.exports = { authUser, authAdmin, optionalAuthUser };

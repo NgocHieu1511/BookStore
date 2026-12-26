@@ -94,17 +94,21 @@ async function searchProducts({ q, page, limit, categoryId, sort, minPrice, maxP
 }
 
 // Dự phòng khi Meilisearch bị tắt: tìm tạm bằng regex trên Mongo
-async function fallbackSearch({ q, page, limit, minPrice, maxPrice }) {
+async function fallbackSearch({ q, page, limit, categoryId, sort, minPrice, maxPrice }) {
   const query = String(q || "").trim().slice(0, 100).toLowerCase();
   const l = Math.min(50, Math.max(1, Number(limit) || 20));
   const p = Math.max(1, Number(page) || 1);
+  const mongoFilter = {};
+  if (categoryId && mongoose.isValidObjectId(categoryId)) {
+    mongoFilter.categoryProduct = categoryId;
+  }
   const documents = await productModel
-    .find()
+    .find(mongoFilter)
     .populate("categoryProduct", "nameCategory")
     .lean();
   const min = minPrice !== undefined && minPrice !== "" ? Number(minPrice) : undefined;
   const max = maxPrice !== undefined && maxPrice !== "" ? Number(maxPrice) : undefined;
-  const filtered = documents
+  let filtered = documents
     .map((product) => ({
       ...product,
       discountProduct: getEffectiveDiscount(product),
@@ -125,6 +129,15 @@ async function fallbackSearch({ q, page, limit, minPrice, maxPrice }) {
       return (!Number.isFinite(min) || product.finalPrice >= min) &&
         (!Number.isFinite(max) || product.finalPrice <= max);
     });
+  if (sort === "bestseller") {
+    filtered.sort((a, b) => (b.countBuy || 0) - (a.countBuy || 0));
+  } else if (sort === "price-asc") {
+    filtered.sort((a, b) => a.finalPrice - b.finalPrice);
+  } else if (sort === "price-desc") {
+    filtered.sort((a, b) => b.finalPrice - a.finalPrice);
+  } else if (sort === "newest") {
+    filtered.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  }
   const total = filtered.length;
   const hits = filtered.slice((p - 1) * l, p * l);
   return { hits, total, totalPages: Math.ceil(total / l), page: p };
